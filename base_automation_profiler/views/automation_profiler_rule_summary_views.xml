@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Copyright 2026 Pradip Rangvani. License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html). -->
+<odoo>
+    <!-- automation.profiler.rule.summary: actions ranked by total time, with p95 -->
+    <record id="view_automation_profiler_rule_summary_list" model="ir.ui.view">
+        <field name="name">automation.profiler.rule.summary.list</field>
+        <field name="model">automation.profiler.rule.summary</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" decoration-warning="slow_runs &gt; 0">
+                <field name="session_id" optional="show"/>
+                <field name="automation_name"/>
+                <field name="action_name"/>
+                <field name="trigger_model"/>
+                <field name="runs" sum="Total"/>
+                <field name="calls" optional="hide" sum="Total"/>
+                <field name="records" optional="hide" sum="Total"/>
+                <field name="avg_ms"/>
+                <field name="p95_ms"/>
+                <field name="max_ms"/>
+                <field name="total_ms" sum="Total"/>
+                <field name="queries" sum="Total"/>
+                <field name="slow_runs" optional="hide" sum="Total"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_automation_profiler_rule_summary_pivot" model="ir.ui.view">
+        <field name="name">automation.profiler.rule.summary.pivot</field>
+        <field name="model">automation.profiler.rule.summary</field>
+        <field name="arch" type="xml">
+            <pivot string="Rule Summary" sample="1">
+                <field name="automation_name" type="row"/>
+                <field name="action_name" type="row"/>
+                <field name="total_ms" type="measure"/>
+                <field name="p95_ms" type="measure"/>
+                <field name="runs" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_automation_profiler_rule_summary_graph" model="ir.ui.view">
+        <field name="name">automation.profiler.rule.summary.graph</field>
+        <field name="model">automation.profiler.rule.summary</field>
+        <field name="arch" type="xml">
+            <graph string="Rule Summary" type="bar" sample="1">
+                <field name="action_name"/>
+                <field name="total_ms" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_automation_profiler_rule_summary_search" model="ir.ui.view">
+        <field name="name">automation.profiler.rule.summary.search</field>
+        <field name="model">automation.profiler.rule.summary</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="automation_name"/>
+                <field name="action_name"/>
+                <field name="trigger_model"/>
+                <field name="session_id"/>
+                <filter name="filter_slow" string="With Slow Runs" domain="[('slow_runs', '&gt;', 0)]"/>
+                <group>
+                    <filter name="group_session" string="Session" context="{'group_by': 'session_id'}"/>
+                    <filter name="group_model" string="Model" context="{'group_by': 'trigger_model'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_automation_profiler_rule_summary" model="ir.actions.act_window">
+        <field name="name">Rule Summary</field>
+        <field name="res_model">automation.profiler.rule.summary</field>
+        <field name="view_mode">list,pivot,graph</field>
+        <field name="search_view_id" ref="view_automation_profiler_rule_summary_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No profiled run yet</p>
+            <p>Each line is one action of one session: runs, average, p95 and longest time.</p>
+        </field>
+    </record>
+</odoo>

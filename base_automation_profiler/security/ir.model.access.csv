@@ -1,0 +1,8 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_automation_profiler_session_system,automation.profiler.session system,model_automation_profiler_session,base.group_system,1,1,1,1
+access_automation_profiler_log_system,automation.profiler.log system,model_automation_profiler_log,base.group_system,1,0,0,1
+access_automation_profiler_start_system,automation.profiler.start system,model_automation_profiler_start,base.group_system,1,1,1,1
+access_automation_profiler_export_system,automation.profiler.export system,model_automation_profiler_export,base.group_system,1,1,1,1
+access_automation_profiler_compare_system,automation.profiler.compare system,model_automation_profiler_compare,base.group_system,1,1,1,1
+access_automation_profiler_compare_line_system,automation.profiler.compare.line system,model_automation_profiler_compare_line,base.group_system,1,1,1,1
+access_automation_profiler_rule_summary_system,automation.profiler.rule.summary system,model_automation_profiler_rule_summary,base.group_system,1,0,0,0

@@ -1,0 +1,114 @@
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2 class="oe_slogan" style="color:#2E5E7E;">Automation Profiler</h2>
+        <h3 class="oe_slogan">Measure time, SQL queries, and call chains of automation rules and server actions during a timed window.</h3>
+        <img src="banner.png" alt="Automation Profiler banner" style="max-width: 720px; width: 100%; height: auto; display: block; margin: 20px auto; border: 1px solid #e2e8f0; border-radius: 6px;"/>
+    </div>
+</section>
+
+<section class="oe_container" style="background-color: #f8f9fa; padding: 24px 0;">
+    <div class="oe_row oe_spaced">
+        <h2 class="oe_slogan" style="color:#2E5E7E;">Why You Need Automation Profiler</h2>
+        <h3 class="oe_slogan">Odoo's built-in profiler measures whole requests. It does not tell you which automation rule slowed down a save.</h3>
+        <div style="width: 80%; margin: 0 auto; font-size: 15px; line-height: 1.6;">
+            <p><strong>1. Slow saves with no rule attribution:</strong> When saving a contact, invoice, or order takes seconds, users wait while multiple Studio, module, and manual rules fire inside the transaction. Without per-rule timing and SQL counts, you cannot isolate the bottleneck.</p>
+            <p><strong>2. Hidden rule cascades and infinite loops:</strong> One automation rule can update another model and trigger a second rule, or trigger itself again. Without call trees and recursion flags, diagnosing cascading chains takes hours of log reading.</p>
+            <p><strong>3. Blind spots during Odoo upgrades:</strong> Before and after an upgrade or custom code deployment, you need proof that existing automation rules did not become slower or run more queries.</p>
+            <p><strong>4. Safe for production databases:</strong> Always-on logging adds lock contention and slows everyday users. Automation Profiler adds zero SQL queries outside an active window and writes rows on a separate cursor after the business transaction commits.</p>
+        </div>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2 class="oe_slogan" style="color:#2E5E7E;">All Features</h2>
+        <div style="width: 80%; margin: 0 auto; font-size: 15px; line-height: 1.6;">
+            <h4 style="color:#2E5E7E; margin-top: 16px;">Capture &amp; Production Safety</h4>
+            <ul>
+                <li><strong>Timed profiling windows:</strong> Start a 15, 30, or 60 minute window from General Settings, or stop it early at any time. Starting a new window closes the previous active window cleanly.</li>
+                <li><strong>Zero idle overhead:</strong> Outside an open window, capture checks a cached system parameter and adds zero SQL queries to automation rules or server actions.</li>
+                <li><strong>Batch aggregation:</strong> A bulk write across 500 records records one merged row with 500 records and 500 calls instead of flooding the log table.</li>
+                <li><strong>Non-blocking post-commit writer:</strong> Rows are persisted on a separate database cursor after commit (with retry on serialization conflicts), so profiler errors never abort a business save.</li>
+                <li><strong>Failure and rollback visibility:</strong> Rules that raise errors or run inside rolled-back transactions are captured with Done, Failed, or Rolled Back status.</li>
+                <li><strong>Row cap protection:</strong> A configurable per-window row cap (200,000 by default) closes the window automatically to prevent runaway log growth.</li>
+            </ul>
+
+            <h4 style="color:#2E5E7E; margin-top: 16px;">Call Trees, Cascades &amp; Recursion Control</h4>
+            <ul>
+                <li><strong>Parent-child call trees:</strong> Track which rule or multi-action started the next, with call depth, chain depth, total time, own time, longest call, total queries, own queries, and start offset.</li>
+                <li><strong>Cascade and recursion filters:</strong> Filter directly to multi-level cascades (chain depth of 2 or more), slow runs, failed runs, rolled-back runs, AI runs, or recursive rules.</li>
+                <li><strong>One-click rule inspection and deactivation:</strong> Jump straight to the automation rule from any log row, or safely deactivate a recursive rule with confirmation and an automatic chatter audit note.</li>
+                <li><strong>Action kind and origin tracking:</strong> Classifies Python Code, Update Record, Create Record, Duplicate Record, Multi Actions, Webhook, Message or Activity, AI Agent, and AI Update actions, and identifies Studio, Module, or Manual origin.</li>
+            </ul>
+
+            <h4 style="color:#2E5E7E; margin-top: 16px;">Analytics, Rule Summary &amp; Trace Export</h4>
+            <ul>
+                <li><strong>Pivot, graph, and list analysis:</strong> Slice runs in Slowest and Most Frequent by rule, action, model, kind, trigger, origin, user, session, or day.</li>
+                <li><strong>Rule Summary with p95:</strong> SQL-backed summary ranking actions per session by total time, showing run count, calls, records, average, 95th percentile (p95), maximum time, queries, and slow runs.</li>
+                <li><strong>Perfetto and Chrome trace export:</strong> Export a JSON Trace Event file for an entire session or selected rows, rendering one track per call chain as a flame chart.</li>
+                <li><strong>Entry point and privacy protection:</strong> Records the triggering scheduled action or HTTP URL path without query strings, masks access tokens as <code>&lt;token&gt;</code>, and never stores record field values.</li>
+            </ul>
+
+            <h4 style="color:#2E5E7E; margin-top: 16px;">Upgrade Comparison &amp; Developer CI</h4>
+            <ul>
+                <li><strong>Baseline export and comparison:</strong> Export a JSON baseline before an upgrade, profile the same flows after the upgrade, and compare with a configurable regression threshold (25% by default).</li>
+                <li><strong>Three-tier cross-database matching:</strong> Matches rules by external ID first, then rule ID and names, then model and names, listing regressions, improvements, new rules, and missing rules.</li>
+                <li><strong>PDF Upgrade Report:</strong> Print a one-click PDF summary showing compared counts and detailed time/query deltas for every regression.</li>
+                <li><strong>Automated test budget helper:</strong> Use <code>AutomationBudgetMixin.assertAutomationBudget(max_ms=250, max_queries=30)</code> in Python tests (with <code>AUTOMATION_BUDGET_MS_FACTOR</code> support for CI) to catch slow or query-heavy rules before deployment.</li>
+                <li><strong>Automatic retention cleanup:</strong> Daily autovacuum deletes log rows older than the configured retention period (7 days by default) and closes expired windows.</li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2 class="oe_slogan" style="color:#2E5E7E;">Start a profiling window</h2>
+        <h3 class="oe_slogan">Pick 15, 30 or 60 minutes. Outside a window the module adds no query.</h3>
+        <img src="01_start_dialog.png" alt="Start a profiling window dialog" style="max-width: 960px; width: 100%; height: auto; display: block; margin: 16px auto; border: 1px solid #ddd; border-radius: 4px;"/>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2 class="oe_slogan" style="color:#2E5E7E;">Find the slowest rules</h2>
+        <h3 class="oe_slogan">Own time, calls, own queries and the longest call per rule, as a pivot, a graph or a list.</h3>
+        <img src="02_analysis.png" alt="Slowest and Most Frequent rules analysis view" style="max-width: 960px; width: 100%; height: auto; display: block; margin: 16px auto; border: 1px solid #ddd; border-radius: 4px;"/>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2 class="oe_slogan" style="color:#2E5E7E;">Follow the call chain</h2>
+        <h3 class="oe_slogan">A rule started by another rule shows below it, with its trigger, its time and its queries.</h3>
+        <img src="03_call_tree.png" alt="Automation Profiler call chain form view" style="max-width: 960px; width: 100%; height: auto; display: block; margin: 16px auto; border: 1px solid #ddd; border-radius: 4px;"/>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2 class="oe_slogan" style="color:#2E5E7E;">Keep a record of every window</h2>
+        <h3 class="oe_slogan">Each window shows who started it, how many rows it wrote and why it ended.</h3>
+        <img src="04_sessions.png" alt="Profiling sessions history view" style="max-width: 960px; width: 100%; height: auto; display: block; margin: 16px auto; border: 1px solid #ddd; border-radius: 4px;"/>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2 class="oe_slogan" style="color:#2E5E7E;">Configuration &amp; Access</h2>
+        <ul style="width: 75%; margin: 0 auto; font-size: 15px; line-height: 1.6;">
+            <li>Depends on <strong>Automation Rules</strong> (<code>base_automation</code>) only. Works on Odoo 19.0 Community and Enterprise.</li>
+            <li>In developer mode, open <strong>Settings &rarr; General Settings &rarr; Performance</strong> to set Slow Threshold (250 ms), Keep Log Rows (7 days), and Row Cap per Window (200,000).</li>
+            <li>Access menus under <strong>Settings &rarr; Technical &rarr; Automation &rarr; Automation Profiler</strong>: Slowest and Most Frequent, Rule Summary, Call Trees, Sessions, and Compare with Baseline.</li>
+            <li>Only users with <strong>Administration / Settings</strong> access see the menus, settings, sessions, and log rows.</li>
+            <li>Full setup instructions and verification steps are included in <code>docs/SETUP.md</code>.</li>
+        </ul>
+    </div>
+</section>
+
+<section class="oe_container oe_dark" style="padding: 30px;">
+    <div class="oe_row oe_spaced text-center">
+        <h3 class="oe_slogan">Pradip Rangvani</h3>
+        <p><a href="https://pradiprangvani.cv">pradiprangvani.cv</a> &middot; License LGPL-3.0 or later. Odoo 19.0.</p>
+    </div>
+</section>

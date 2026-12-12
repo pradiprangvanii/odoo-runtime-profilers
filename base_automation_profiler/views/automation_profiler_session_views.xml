@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Copyright 2026 Pradip Rangvani. License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html). -->
+<odoo>
+    <!-- automation.profiler.session.list -->
+    <record id="view_automation_profiler_session_list" model="ir.ui.view">
+        <field name="name">automation.profiler.session.list</field>
+        <field name="model">automation.profiler.session</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0">
+                <field name="name"/>
+                <field name="user_id" widget="many2one_avatar_user"/>
+                <field name="date_start"/>
+                <field name="date_planned_end"/>
+                <field name="date_end"/>
+                <field name="stop_reason"/>
+                <field name="row_count"/>
+                <field name="state" widget="badge" decoration-success="state == 'active'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- automation.profiler.session.form -->
+    <record id="view_automation_profiler_session_form" model="ir.ui.view">
+        <field name="name">automation.profiler.session.form</field>
+        <field name="model">automation.profiler.session</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0">
+                <header>
+                    <button name="action_stop" type="object" string="Stop" icon="fa-stop-circle" class="oe_highlight"
+                            invisible="state != 'active'"/>
+                    <button name="action_export_baseline" type="object" string="Export Baseline" icon="fa-download"/>
+                    <button name="action_export_trace" type="object" string="Export Trace" icon="fa-download"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_logs" type="object" class="oe_stat_button" icon="fa-sitemap"
+                                title="Log Rows">
+                            <field name="log_count" string="Log Rows" widget="statinfo"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="user_id" widget="many2one_avatar_user"/>
+                            <field name="date_start"/>
+                            <field name="date_planned_end"/>
+                            <field name="date_end"/>
+                            <field name="stop_reason"/>
+                        </group>
+                        <group>
+                            <field name="row_count"/>
+                            <field name="row_cap"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- automation.profiler.session.search -->
+    <record id="view_automation_profiler_session_search" model="ir.ui.view">
+        <field name="name">automation.profiler.session.search</field>
+        <field name="model">automation.profiler.session</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="user_id"/>
+                <filter name="filter_active" string="Active" domain="[('state', '=', 'active')]"/>
+                <filter name="filter_ended" string="Ended" domain="[('state', '=', 'ended')]"/>
+                <separator/>
+                <filter name="filter_date_start" string="Start" date="date_start"/>
+                <group>
+                    <filter name="group_stop_reason" string="Stop Reason" context="{'group_by': 'stop_reason'}"/>
+                    <filter name="group_user" string="Started By" context="{'group_by': 'user_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_automation_profiler_session" model="ir.actions.act_window">
+        <field name="name">Profiling Sessions</field>
+        <field name="res_model">automation.profiler.session</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No profiling window yet</p>
+            <p>Start a window of 15, 30 or 60 minutes in Settings, in the Performance block.</p>
+        </field>
+    </record>
+</odoo>
