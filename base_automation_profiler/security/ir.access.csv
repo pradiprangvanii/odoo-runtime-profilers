@@ -1,0 +1,12 @@
+id,name,model_id,group_id/id,operation,domain
+access_automation_profiler_session_system,automation.profiler.session system,automation.profiler.session,base.group_system,crud,
+access_automation_profiler_log_system,automation.profiler.log system,automation.profiler.log,base.group_system,rd,
+access_automation_profiler_start_system,automation.profiler.start system,automation.profiler.start,base.group_system,crud,
+access_automation_profiler_export_system,automation.profiler.export system,automation.profiler.export,base.group_system,crud,
+access_automation_profiler_compare_system,automation.profiler.compare system,automation.profiler.compare,base.group_system,crud,
+access_automation_profiler_compare_line_system,automation.profiler.compare.line system,automation.profiler.compare.line,base.group_system,crud,
+access_automation_profiler_rule_summary_system,automation.profiler.rule.summary system,automation.profiler.rule.summary,base.group_system,r,
+automation_profiler_start_own_rule,own dialogs only,automation.profiler.start,,crud,"[('create_uid', '=', user.id)]"
+automation_profiler_export_own_rule,own dialogs only,automation.profiler.export,,crud,"[('create_uid', '=', user.id)]"
+automation_profiler_compare_own_rule,own dialogs only,automation.profiler.compare,,crud,"[('create_uid', '=', user.id)]"
+automation_profiler_compare_line_own_rule,own dialogs only,automation.profiler.compare.line,,crud,"[('create_uid', '=', user.id)]"

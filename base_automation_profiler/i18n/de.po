@@ -1,0 +1,1374 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* base_automation_profiler
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 20.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-10 15:26+0000\n"
+"PO-Revision-Date: 2026-12-10 14:55+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: base_automation_profiler
+#: model:ir.module.module,description:base.module_base_automation_profiler
+msgid ""
+"# Automation Profiler\n"
+"\n"
+"Measure the time, the SQL queries and the call chains of automation rules and server actions during a time window you choose. Find the slow rule, the rule that runs too often and the chain where one rule starts the next.\n"
+"\n"
+"## Features\n"
+"\n"
+"- **Profiling window**: start a window of 15, 30 or 60 minutes in Settings. Outside a window the module adds no query.\n"
+"- **One row per rule and action**: a batch of 500 records gives one row with 500 records and 500 calls, not 500 rows.\n"
+"- **Call trees**: a rule started by another rule shows below it, with its own time and its own queries.\n"
+"- **Recursion and cascades**: a rule that runs again in its own chain is marked recursive; chains of two levels or more show under the Cascades filter.\n"
+"- **Entry point**: each chain shows the URL path or the scheduled action that started it. The query string is never\n"
+"  stored, and an access token in the path shows as `<token>`.\n"
+"- **Slow flag**: a run above the threshold (250 ms by default) is marked slow.\n"
+"- **Analysis**: pivot and graph by rule, action, model, kind, trigger, origin, user or day.\n"
+"- **Trace export**: a JSON trace file for Perfetto UI or the Chrome trace viewer, one track per chain.\n"
+"- **Rule summary**: one line per action and session, ranked by total time, with runs, average, p95 and longest time.\n"
+"- **Recursive rules**: a row marked recursive has Open Rule and Deactivate Rule. Deactivate asks first, needs Settings access and notes who did it on the rule.\n"
+"- **Baseline compare**: export a baseline before an upgrade, record the same actions after it and see the regressions above 25 %.\n"
+"- **Upgrade report**: print the compare as one PDF with the counts and the regressions, for the upgrade ticket.\n"
+"- **Test helper**: `assertAutomationBudget` fails a test when a rule goes over its time or query budget.\n"
+"- **Retention**: the daily clean-up deletes rows older than 7 days and closes expired windows.\n"
+"\n"
+"## Configuration\n"
+"\n"
+"1. Activate the developer mode.\n"
+"2. Open Settings, General Settings, Performance.\n"
+"3. Set the slow threshold, the retention in days and the row cap of one window.\n"
+"\n"
+"The row cap (200000 by default) ends a window early when it has written that many rows.\n"
+"\n"
+"All settings, defaults, menus and the test helper are in [docs/SETUP.md](docs/SETUP.md).\n"
+"\n"
+"## Usage\n"
+"\n"
+"1. In Settings, Performance, click Start Profiling and pick 15, 30 or 60 minutes.\n"
+"2. Use the database as usual, or run the slow flow.\n"
+"3. Open Settings, Technical, Automation, Automation Profiler, Slowest and Most Frequent.\n"
+"4. Open Call Trees to see which rule started which, then export a trace to see the chain as a flame chart.\n"
+"5. Click Stop Profiling in Settings, or let the window end by itself.\n"
+"\n"
+"## Baseline compare\n"
+"\n"
+"1. Before the upgrade, open the session and click Export Baseline.\n"
+"2. After the upgrade, record a window with the same actions on the new database.\n"
+"3. Open Compare with Baseline, upload the file and pick the new session.\n"
+"4. Regressions show first. A line is a regression when time or queries grow above the threshold.\n"
+"5. Click Print Upgrade Report for one PDF: rules compared, regressions, improvements, new and missing, then each regression with old and new time and queries.\n"
+"\n"
+"The file format is in [docs/baseline_format.md](docs/baseline_format.md). The Compute Profiler uses the same shape.\n"
+"\n"
+"Rules match on external ID first, then on rule ID and names, then on model and names.\n"
+"\n"
+"## Test helper\n"
+"\n"
+"Add `AutomationBudgetMixin` from `odoo.addons.base_automation_profiler.tests.common` to a test class, then wrap the code under test in `with self.assertAutomationBudget(max_ms=250, max_queries=30):`. The block needs no profiling window and writes no row. Set the environment variable `AUTOMATION_BUDGET_MS_FACTOR` to give slow CI machines more time.\n"
+"\n"
+"## Overhead\n"
+"\n"
+"Measured on Odoo 18.0 with a test that writes one field on 100 contacts while one rule runs on save. Median of 5 writes.\n"
+"\n"
+"| Case | Queries | Time |\n"
+"|---|---|---|\n"
+"| Capture code bypassed | 112 | 170 to 176 ms |\n"
+"| Module installed, no window open | 112 | 173 to 181 ms |\n"
+"| Window open | not compared | 204 to 208 ms |\n"
+"\n"
+"With no window open the module runs no extra query: the window check reads a cached parameter. The time difference stays within the spread between runs. The test `test_batch_write_no_window_adds_no_query` checks the query count on every run.\n"
+"\n"
+"## Compared with other apps\n"
+"\n"
+"| App | What it measures | Difference |\n"
+"|---|---|---|\n"
+"| Odoo `ir.profile` (core, developer mode) | Python and SQL per HTTP request | No split per automation rule or server action, no call chain between rules, no baseline compare |\n"
+"| Performance Profiler & Slow-Query Console (House of Apps) | requests, queries, scheduled actions and locks | Works per request and per query, not per rule; no upgrade compare |\n"
+"\n"
+"This module answers one question: which automation rule or server action costs the time, and which rule started it.\n"
+"\n"
+"## Limits\n"
+"\n"
+"- A rule that runs again on many records in one chain shows as one row per place in the chain, with the calls added up.\n"
+"- A run inside a savepoint that rolled back shows Done when the transaction itself committed.\n"
+"- An AI agent runs after the save; its row measures only the queuing of the job.\n"
+"- An AI Update action calls the AI model during the save, so its row includes the time of that call.\n"
+"- The trace merges repeated calls, so it shows the call tree, not the exact timeline.\n"
+"- Only administrators (Settings access) see the menus and the rows.\n"
+"- Deactivate Rule posts its note in the chatter of the rule.\n"
+"\n"
+"## Technical\n"
+"\n"
+"- Depends on `base_automation`.\n"
+"- Hooks: `base.automation._process` opens a rule scope; `ir.actions.server._run` measures each action call.\n"
+"- Rows are written after the business transaction ends, on a second cursor. A profiler error never stops the business call.\n"
+"- Models: `automation.profiler.session`, `automation.profiler.log`, the SQL view `automation.profiler.rule.summary`, and the dialogs `automation.profiler.start`, `automation.profiler.export`, `automation.profiler.compare`.\n"
+"\n"
+"## License\n"
+"\n"
+"LGPL-3.0 or later.\n"
+msgstr ""
+
+#. module: base_automation_profiler
+#: model:ir.actions.report,print_report_name:base_automation_profiler.action_report_automation_compare
+msgid "'Automation upgrade report - %s' % (object.session_id.name)"
+msgstr "'Automatisierungs-Upgrade-Bericht - %s' % (object.session_id.name)"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields.selection,name:base_automation_profiler.selection__automation_profiler_start__duration__15
+msgid "15 minutes"
+msgstr "15 Minuten"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields.selection,name:base_automation_profiler.selection__automation_profiler_start__duration__30
+msgid "30 minutes"
+msgstr "30 Minuten"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields.selection,name:base_automation_profiler.selection__automation_profiler_start__duration__60
+msgid "60 minutes"
+msgstr "60 Minuten"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,help:base_automation_profiler.field_automation_profiler_rule_summary__p95_ms
+msgid "95 % of the runs of this action took this time or less."
+msgstr "95 % der Läufe dieser Aktion dauerten so lange oder kürzer."
+
+#. module: base_automation_profiler
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.report_automation_compare
+msgid ""
+"<br/>\n"
+"                            Session:"
+msgstr ""
+"<br/>\n"
+"                            Sitzung:"
+
+#. module: base_automation_profiler
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.report_automation_compare
+msgid ""
+"<br/>\n"
+"                            Threshold:"
+msgstr ""
+"<br/>\n"
+"                            Schwellenwert:"
+
+#. module: base_automation_profiler
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.res_config_settings_view_form_inherit
+msgid ""
+"<i class=\"oi oi-fw text-success\" data-icon=\"speed\" role=\"img\" aria-label=\"Active\" title=\"Active\"/>\n"
+"                            <span>Profiling until </span>"
+msgstr ""
+"<i class=\"oi oi-fw text-success\" data-icon=\"speed\" role=\"img\" aria-label=\"Aktiv\" title=\"Aktiv\"/>\n"
+"                            <span>Profiling bis </span>"
+
+#. module: base_automation_profiler
+#. odoo-python
+#: code:addons/base_automation_profiler/models/automation_profiler_session.py:0
+msgid "A profiling window lasts 15, 30 or 60 minutes."
+msgstr "Ein Profiling-Zeitfenster dauert 15, 30 oder 60 Minuten."
+
+#. module: base_automation_profiler
+#: model:ir.model.constraint,message:base_automation_profiler.constraint_automation_profiler_log_call_count_check
+msgid "A row stands for at least one call."
+msgstr "Eine Zeile steht für mindestens einen Aufruf."
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,help:base_automation_profiler.field_automation_profiler_log__status
+msgid ""
+"A run inside a savepoint that rolled back while its transaction committed "
+"still shows Done."
+msgstr ""
+"Ein Lauf in einem Savepoint, der zurückgesetzt wurde, während seine "
+"Transaktion festgeschrieben wurde, zeigt weiterhin Erledigt."
+
+#. module: base_automation_profiler
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.view_automation_profiler_log_search
+msgid "AI"
+msgstr "KI"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields.selection,name:base_automation_profiler.selection__automation_profiler_log__action_kind__ai_agent
+msgid "AI Agent"
+msgstr "KI-Agent"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields.selection,name:base_automation_profiler.selection__automation_profiler_log__action_kind__ai_update
+msgid "AI Update"
+msgstr "KI-Aktualisierung"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_compare_line__action_name
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_log__action_name
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_rule_summary__action_name
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.report_automation_compare
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.view_automation_profiler_log_search
+msgid "Action"
+msgstr "Aktion"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields.selection,name:base_automation_profiler.selection__automation_profiler_session__state__active
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.view_automation_profiler_session_search
+msgid "Active"
+msgstr "Aktiv"
+
+#. module: base_automation_profiler
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.res_config_settings_view_form_inherit
+msgid "Analysis"
+msgstr "Analyse"
+
+#. module: base_automation_profiler
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.view_automation_profiler_log_form
+msgid ""
+"Archive this automation rule? It stops running until you activate it again."
+msgstr ""
+"Diese Automatisierungsregel archivieren? Sie wird nicht mehr ausgeführt, bis"
+" Sie sie wieder aktivieren."
+
+#. module: base_automation_profiler
+#: model:ir.module.module,shortdesc:base.module_base_automation_profiler
+#: model:ir.ui.menu,name:base_automation_profiler.menu_automation_profiler
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.res_config_settings_view_form_inherit
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.view_automation_profiler_log_graph
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.view_automation_profiler_log_pivot
+msgid "Automation Profiler"
+msgstr "Automatisierungs-Profiler"
+
+#. module: base_automation_profiler
+#: model:ir.model,name:base_automation_profiler.model_automation_profiler_compare_line
+msgid "Automation Profiler Comparison Line"
+msgstr "Automatisierungs-Profiler Vergleichszeile"
+
+#. module: base_automation_profiler
+#: model:ir.model,name:base_automation_profiler.model_automation_profiler_log
+msgid "Automation Profiler Log"
+msgstr "Automatisierungs-Profiler Protokoll"
+
+#. module: base_automation_profiler
+#: model:ir.model,name:base_automation_profiler.model_automation_profiler_rule_summary
+msgid "Automation Profiler Rule Summary"
+msgstr "Automatisierungs-Profiler Regelübersicht"
+
+#. module: base_automation_profiler
+#: model:ir.model,name:base_automation_profiler.model_automation_profiler_session
+msgid "Automation Profiler Session"
+msgstr "Automatisierungs-Profiler Sitzung"
+
+#. module: base_automation_profiler
+#: model:ir.model,name:base_automation_profiler.model_base_automation
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_log__automation_id
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_rule_summary__automation_id
+msgid "Automation Rule"
+msgstr "Automatisierungsregel"
+
+#. module: base_automation_profiler
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.report_automation_compare
+msgid "Automation Upgrade Report"
+msgstr "Automatisierungs-Upgrade-Bericht"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_rule_summary__avg_ms
+msgid "Average (ms)"
+msgstr "Durchschnitt (ms)"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_compare__baseline_file
+msgid "Baseline File"
+msgstr "Baseline-Datei"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_compare__baseline_filename
+msgid "Baseline Filename"
+msgstr "Baseline-Dateiname"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_compare_line__baseline_avg_queries
+msgid "Baseline Queries"
+msgstr "Baseline-Abfragen"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_compare_line__baseline_avg_records
+msgid "Baseline Records"
+msgstr "Baseline-Datensätze"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_compare_line__baseline_avg_ms
+msgid "Baseline Time (ms)"
+msgstr "Baseline-Zeit (ms)"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields.selection,name:base_automation_profiler.selection__automation_profiler_export__export_type__baseline
+msgid "Baseline for a later comparison"
+msgstr "Baseline für einen späteren Vergleich"
+
+#. module: base_automation_profiler
+#. odoo-python
+#: code:addons/base_automation_profiler/wizard/automation_profiler_compare.py:0
+msgid "Baseline format version %s is not supported."
+msgstr "Die Baseline-Formatversion %s wird nicht unterstützt."
+
+#. module: base_automation_profiler
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.report_automation_compare
+msgid "Baseline:"
+msgstr "Baseline:"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_log__call_depth
+msgid "Call Depth"
+msgstr "Aufruftiefe"
+
+#. module: base_automation_profiler
+#: model:ir.actions.act_window,name:base_automation_profiler.action_automation_profiler_log_tree
+#: model:ir.ui.menu,name:base_automation_profiler.menu_automation_profiler_log_tree
+msgid "Call Trees"
+msgstr "Aufrufbäume"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_log__child_ids
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.view_automation_profiler_log_form
+msgid "Called Actions"
+msgstr "Aufgerufene Aktionen"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_log__parent_id
+msgid "Called By"
+msgstr "Aufgerufen von"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_log__call_count
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_rule_summary__calls
+msgid "Calls"
+msgstr "Aufrufe"
+
+#. module: base_automation_profiler
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.view_automation_profiler_compare_form
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.view_automation_profiler_start_form
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#. module: base_automation_profiler
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.view_automation_profiler_log_search
+msgid "Cascades"
+msgstr "Kaskaden"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_log__trace_key
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.view_automation_profiler_log_form
+msgid "Chain"
+msgstr "Kette"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_log__chain_depth
+msgid "Chain Depth"
+msgstr "Kettentiefe"
+
+#. module: base_automation_profiler
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.view_automation_profiler_export_form
+msgid "Close"
+msgstr "Schließen"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_compare_line__compare_id
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.view_automation_profiler_compare_form
+msgid "Compare"
+msgstr "Vergleichen"
+
+#. module: base_automation_profiler
+#: model:ir.model,name:base_automation_profiler.model_automation_profiler_compare
+msgid "Compare Automation Profiler Baseline"
+msgstr "Automatisierungs-Profiler Baseline vergleichen"
+
+#. module: base_automation_profiler
+#: model:ir.actions.act_window,name:base_automation_profiler.action_automation_profiler_compare
+#: model:ir.ui.menu,name:base_automation_profiler.menu_automation_profiler_compare
+msgid "Compare with Baseline"
+msgstr "Mit Baseline vergleichen"
+
+#. module: base_automation_profiler
+#. odoo-python
+#: code:addons/base_automation_profiler/wizard/automation_profiler_compare.py:0
+msgid "Comparison with %s"
+msgstr "Vergleich mit %s"
+
+#. module: base_automation_profiler
+#: model:ir.model,name:base_automation_profiler.model_res_config_settings
+msgid "Config Settings"
+msgstr "Konfigurationseinstellungen"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields.selection,name:base_automation_profiler.selection__automation_profiler_log__action_kind__create
+msgid "Create Record"
+msgstr "Datensatz erstellen"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_compare__create_uid
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_compare_line__create_uid
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_export__create_uid
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_session__create_uid
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_start__create_uid
+msgid "Created by"
+msgstr "Erstellt von"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_compare__create_date
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_compare_line__create_date
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_export__create_date
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_session__create_date
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_start__create_date
+msgid "Created on"
+msgstr "Erstellt am"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_compare_line__current_avg_queries
+msgid "Current Queries"
+msgstr "Aktuelle Abfragen"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_compare_line__current_avg_records
+msgid "Current Records"
+msgstr "Aktuelle Datensätze"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_compare_line__current_avg_ms
+msgid "Current Time (ms)"
+msgstr "Aktuelle Zeit (ms)"
+
+#. module: base_automation_profiler
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.view_automation_profiler_log_search
+msgid "Day"
+msgstr "Tag"
+
+#. module: base_automation_profiler
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.view_automation_profiler_log_form
+msgid "Deactivate Rule"
+msgstr "Regel deaktivieren"
+
+#. module: base_automation_profiler
+#. odoo-python
+#: code:addons/base_automation_profiler/models/automation_profiler_log.py:0
+msgid ""
+"Deactivated by %(user)s from the Automation Profiler: the rule called itself"
+" in session %(session)s."
+msgstr ""
+"Von %(user)s im Automatisierungs-Profiler deaktiviert: Die Regel hat sich in"
+" Sitzung %(session)s selbst aufgerufen."
+
+#. module: base_automation_profiler
+#. odoo-python
+#: code:addons/base_automation_profiler/models/automation_profiler_log.py:0
+msgid "Deleted action %s"
+msgstr "Gelöschte Aktion %s"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_compare__display_name
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_compare_line__display_name
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_export__display_name
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_log__display_name
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_rule_summary__display_name
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_session__display_name
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_start__display_name
+#: model:ir.model.fields,field_description:base_automation_profiler.field_base_automation__display_name
+#: model:ir.model.fields,field_description:base_automation_profiler.field_ir_actions_server__display_name
+#: model:ir.model.fields,field_description:base_automation_profiler.field_res_config_settings__display_name
+msgid "Display Name"
+msgstr "Anzeigename"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields.selection,name:base_automation_profiler.selection__automation_profiler_log__status__done
+msgid "Done"
+msgstr "Erledigt"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields.selection,name:base_automation_profiler.selection__automation_profiler_log__action_kind__duplicate
+msgid "Duplicate Record"
+msgstr "Datensatz duplizieren"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_start__duration
+msgid "Duration"
+msgstr "Dauer"
+
+#. module: base_automation_profiler
+#: model_terms:ir.actions.act_window,help:base_automation_profiler.action_automation_profiler_rule_summary
+msgid ""
+"Each line is one action of one session: runs, average, p95 and longest time."
+msgstr ""
+"Jede Zeile ist eine Aktion einer Sitzung: Läufe, Durchschnitt, p95 und "
+"längste Zeit."
+
+#. module: base_automation_profiler
+#: model_terms:ir.actions.act_window,help:base_automation_profiler.action_automation_profiler_log_tree
+msgid "Each row is the first run of a chain; open it to see what it called."
+msgstr ""
+"Jede Zeile ist der erste Lauf einer Kette; öffnen Sie sie, um zu sehen, was "
+"sie aufgerufen hat."
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_session__date_end
+msgid "End"
+msgstr "Ende"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields.selection,name:base_automation_profiler.selection__automation_profiler_session__state__ended
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.view_automation_profiler_session_search
+msgid "Ended"
+msgstr "Beendet"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_log__entry_point
+msgid "Entry Point"
+msgstr "Einstiegspunkt"
+
+#. module: base_automation_profiler
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.view_automation_profiler_start_form
+msgid ""
+"Every automation rule and server action run is measured until the window closes. An open window\n"
+"                    ends first."
+msgstr ""
+"Jeder Lauf einer Automatisierungsregel oder Serveraktion wird gemessen, bis das Zeitfenster schließt. Ein offenes Zeitfenster\n"
+"                    wird zuerst beendet."
+
+#. module: base_automation_profiler
+#. odoo-python
+#: code:addons/base_automation_profiler/models/automation_profiler_session.py:0
+msgid "Export"
+msgstr "Exportieren"
+
+#. module: base_automation_profiler
+#: model:ir.model,name:base_automation_profiler.model_automation_profiler_export
+msgid "Export Automation Profiler Data"
+msgstr "Daten des Automatisierungs-Profilers exportieren"
+
+#. module: base_automation_profiler
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.view_automation_profiler_session_form
+msgid "Export Baseline"
+msgstr "Baseline exportieren"
+
+#. module: base_automation_profiler
+#. odoo-python
+#: code:addons/base_automation_profiler/models/automation_profiler_log.py:0
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.view_automation_profiler_log_form
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.view_automation_profiler_log_list
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.view_automation_profiler_session_form
+msgid "Export Trace"
+msgstr "Trace exportieren"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_export__export_type
+msgid "Export Type"
+msgstr "Exportart"
+
+#. module: base_automation_profiler
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.view_automation_profiler_export_form
+msgid ""
+"Export the baseline before the upgrade. After the upgrade, record a new window with the same\n"
+"                    actions and compare it with this file."
+msgstr ""
+"Exportieren Sie die Baseline vor dem Upgrade. Zeichnen Sie nach dem Upgrade ein neues Zeitfenster mit denselben\n"
+"                    Aktionen auf und vergleichen Sie es mit dieser Datei."
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,help:base_automation_profiler.field_automation_profiler_export__log_ids
+msgid ""
+"Export the chains of these rows only. Empty: every chain of the session."
+msgstr ""
+"Nur die Ketten dieser Zeilen exportieren. Leer: alle Ketten der Sitzung."
+
+#. module: base_automation_profiler
+#. odoo-python
+#: code:addons/base_automation_profiler/wizard/automation_profiler_compare.py:0
+msgid "External ID"
+msgstr "Externe ID"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields.selection,name:base_automation_profiler.selection__automation_profiler_log__status__failed
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.view_automation_profiler_log_search
+msgid "Failed"
+msgstr "Fehlgeschlagen"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_export__file
+msgid "File"
+msgstr "Datei"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_export__filename
+msgid "Filename"
+msgstr "Dateiname"
+
+#. module: base_automation_profiler
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.view_automation_profiler_export_form
+msgid "Generate"
+msgstr "Generieren"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_compare__id
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_compare_line__id
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_export__id
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_log__id
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_rule_summary__id
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_session__id
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_start__id
+#: model:ir.model.fields,field_description:base_automation_profiler.field_base_automation__id
+#: model:ir.model.fields,field_description:base_automation_profiler.field_ir_actions_server__id
+#: model:ir.model.fields,field_description:base_automation_profiler.field_res_config_settings__id
+msgid "ID"
+msgstr "ID"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields.selection,name:base_automation_profiler.selection__automation_profiler_compare_line__status__improvement
+msgid "Improvement"
+msgstr "Verbesserung"
+
+#. module: base_automation_profiler
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.report_automation_compare
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.view_automation_profiler_compare_line_search
+msgid "Improvements"
+msgstr "Verbesserungen"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_res_config_settings__profiler_retention_days
+msgid "Keep Log Rows (days)"
+msgstr "Protokollzeilen aufbewahren (Tage)"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_log__action_kind
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.view_automation_profiler_log_search
+msgid "Kind"
+msgstr "Art"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_compare__write_uid
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_compare_line__write_uid
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_export__write_uid
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_session__write_uid
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_start__write_uid
+msgid "Last Updated by"
+msgstr "Zuletzt aktualisiert von"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_compare__write_date
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_compare_line__write_date
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_export__write_date
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_session__write_date
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_start__write_date
+msgid "Last Updated on"
+msgstr "Zuletzt aktualisiert am"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_compare__line_ids
+msgid "Lines"
+msgstr "Zeilen"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_session__log_count
+msgid "Log Count"
+msgstr "Anzahl Protokolle"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_session__log_ids
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.view_automation_profiler_session_form
+msgid "Log Rows"
+msgstr "Protokollzeilen"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_log__max_call_ms
+msgid "Longest Call (ms)"
+msgstr "Längster Aufruf (ms)"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields.selection,name:base_automation_profiler.selection__automation_profiler_log__origin_type__manual
+msgid "Manual"
+msgstr "Manuell"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_compare_line__match_key
+msgid "Matched On"
+msgstr "Abgeglichen über"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_rule_summary__max_ms
+msgid "Max (ms)"
+msgstr "Max. (ms)"
+
+#. module: base_automation_profiler
+#: model:ir.module.module,summary:base.module_base_automation_profiler
+msgid ""
+"Measure time, queries and call chains of automation rules and server actions"
+" during a time window."
+msgstr ""
+"Zeit, Abfragen und Aufrufketten von Automatisierungsregeln und "
+"Serveraktionen in einem Zeitfenster messen."
+
+#. module: base_automation_profiler
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.res_config_settings_view_form_inherit
+msgid ""
+"Measure time, queries and call chains of automation rules and server "
+"actions."
+msgstr ""
+"Zeit, Abfragen und Aufrufketten von Automatisierungsregeln und "
+"Serveraktionen messen."
+
+#. module: base_automation_profiler
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.view_automation_profiler_log_form
+msgid "Measures"
+msgstr "Messwerte"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields.selection,name:base_automation_profiler.selection__automation_profiler_log__action_kind__message
+msgid "Message or Activity"
+msgstr "Nachricht oder Aktivität"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields.selection,name:base_automation_profiler.selection__automation_profiler_compare_line__status__missing
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.report_automation_compare
+msgid "Missing"
+msgstr "Fehlend"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_compare_line__model
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_log__trigger_model
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_rule_summary__trigger_model
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.report_automation_compare
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.view_automation_profiler_compare_line_search
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.view_automation_profiler_log_search
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.view_automation_profiler_rule_summary_search
+msgid "Model"
+msgstr "Modell"
+
+#. module: base_automation_profiler
+#. odoo-python
+#: code:addons/base_automation_profiler/wizard/automation_profiler_compare.py:0
+msgid "Model and names"
+msgstr "Modell und Namen"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields.selection,name:base_automation_profiler.selection__automation_profiler_log__origin_type__module
+msgid "Module"
+msgstr "Modul"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields.selection,name:base_automation_profiler.selection__automation_profiler_log__action_kind__multi
+msgid "Multi Actions"
+msgstr "Mehrere Aktionen"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_session__name
+msgid "Name"
+msgstr "Name"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields.selection,name:base_automation_profiler.selection__automation_profiler_compare_line__status__new
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.report_automation_compare
+msgid "New"
+msgstr "Neu"
+
+#. module: base_automation_profiler
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.report_automation_compare
+msgid "New ms"
+msgstr "Neu ms"
+
+#. module: base_automation_profiler
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.view_automation_profiler_compare_line_search
+msgid "New or Missing"
+msgstr "Neu oder fehlend"
+
+#. module: base_automation_profiler
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.report_automation_compare
+msgid "New queries"
+msgstr "Neue Abfragen"
+
+#. module: base_automation_profiler
+#: model_terms:ir.actions.act_window,help:base_automation_profiler.action_automation_profiler_log_tree
+msgid "No profiled chain yet"
+msgstr "Noch keine profilierte Kette"
+
+#. module: base_automation_profiler
+#: model_terms:ir.actions.act_window,help:base_automation_profiler.action_automation_profiler_log_analysis
+#: model_terms:ir.actions.act_window,help:base_automation_profiler.action_automation_profiler_rule_summary
+msgid "No profiled run yet"
+msgstr "Noch kein profilierter Lauf"
+
+#. module: base_automation_profiler
+#: model_terms:ir.actions.act_window,help:base_automation_profiler.action_automation_profiler_session
+msgid "No profiling window yet"
+msgstr "Noch kein Profiling-Zeitfenster"
+
+#. module: base_automation_profiler
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.report_automation_compare
+msgid "No regression above the threshold."
+msgstr "Keine Regression über dem Schwellenwert."
+
+#. module: base_automation_profiler
+#. odoo-python
+#: code:addons/base_automation_profiler/wizard/automation_profiler_export.py:0
+msgid "No rule"
+msgstr "Keine Regel"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_log__note
+msgid "Note"
+msgstr "Notiz"
+
+#. module: base_automation_profiler
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.report_automation_compare
+msgid "Old ms"
+msgstr "Alt ms"
+
+#. module: base_automation_profiler
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.report_automation_compare
+msgid "Old queries"
+msgstr "Alte Abfragen"
+
+#. module: base_automation_profiler
+#. odoo-python
+#: code:addons/base_automation_profiler/models/automation_profiler_log.py:0
+msgid "Only users with Settings access can deactivate an automation rule."
+msgstr ""
+"Nur Benutzer mit Zugriff auf die Einstellungen können eine "
+"Automatisierungsregel deaktivieren."
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_res_config_settings__profiler_session_id
+msgid "Open Profiling Window"
+msgstr "Profiling-Zeitfenster öffnen"
+
+#. module: base_automation_profiler
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.view_automation_profiler_log_form
+msgid "Open Rule"
+msgstr "Regel öffnen"
+
+#. module: base_automation_profiler
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.view_automation_profiler_export_form
+msgid ""
+"Open the trace in Perfetto UI or in the Chrome trace viewer. Repeated calls of a rule are merged,\n"
+"                    so the chart shows the call tree, not the exact timeline."
+msgstr ""
+"Öffnen Sie den Trace in Perfetto UI oder im Chrome Trace Viewer. Wiederholte Aufrufe einer Regel werden zusammengefasst,\n"
+"                    daher zeigt das Diagramm den Aufrufbaum, nicht den genauen Zeitverlauf."
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_log__origin_type
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.view_automation_profiler_log_form
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.view_automation_profiler_log_search
+msgid "Origin"
+msgstr "Herkunft"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_log__origin_module
+msgid "Origin Module"
+msgstr "Herkunftsmodul"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields.selection,name:base_automation_profiler.selection__automation_profiler_log__action_kind__other
+msgid "Other"
+msgstr "Sonstiges"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_log__self_sql_query_count
+msgid "Own Queries"
+msgstr "Eigene Abfragen"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_log__self_duration_ms
+msgid "Own Time (ms)"
+msgstr "Eigenzeit (ms)"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_session__date_planned_end
+msgid "Planned End"
+msgstr "Geplantes Ende"
+
+#. module: base_automation_profiler
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.view_automation_profiler_compare_line_list
+msgid "Print Upgrade Report"
+msgstr "Upgrade-Bericht drucken"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_compare_line__priority
+msgid "Priority"
+msgstr "Priorität"
+
+#. module: base_automation_profiler
+#: model:ir.actions.act_window,name:base_automation_profiler.action_automation_profiler_session
+msgid "Profiling Sessions"
+msgstr "Profiling-Sitzungen"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_res_config_settings__profiler_active_until
+msgid "Profiling Until"
+msgstr "Profiling bis"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields.selection,name:base_automation_profiler.selection__automation_profiler_log__action_kind__python
+msgid "Python Code"
+msgstr "Python-Code"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_log__sql_query_count
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_rule_summary__queries
+msgid "Queries"
+msgstr "Abfragen"
+
+#. module: base_automation_profiler
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.report_automation_compare
+msgid "Queries %"
+msgstr "Abfragen %"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_compare_line__query_change_pct
+msgid "Query Change (%)"
+msgstr "Abfrageänderung (%)"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_log__record_count
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_rule_summary__records
+msgid "Records"
+msgstr "Datensätze"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_log__is_recursive
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.view_automation_profiler_log_search
+msgid "Recursive"
+msgstr "Rekursiv"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields.selection,name:base_automation_profiler.selection__automation_profiler_compare_line__status__regression
+msgid "Regression"
+msgstr "Regression"
+
+#. module: base_automation_profiler
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.report_automation_compare
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.view_automation_profiler_compare_line_search
+msgid "Regressions"
+msgstr "Regressionen"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields.selection,name:base_automation_profiler.selection__automation_profiler_session__stop_reason__replaced
+msgid "Replaced by a new window"
+msgstr "Durch ein neues Zeitfenster ersetzt"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields.selection,name:base_automation_profiler.selection__automation_profiler_log__status__rolled_back
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.view_automation_profiler_log_search
+msgid "Rolled Back"
+msgstr "Zurückgesetzt"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_session__row_cap
+msgid "Row Cap"
+msgstr "Zeilenlimit"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_res_config_settings__profiler_row_cap
+msgid "Row Cap per Window"
+msgstr "Zeilenlimit je Zeitfenster"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields.selection,name:base_automation_profiler.selection__automation_profiler_session__stop_reason__row_cap
+msgid "Row cap reached"
+msgstr "Zeilenlimit erreicht"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_export__log_ids
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_session__row_count
+msgid "Rows"
+msgstr "Zeilen"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_compare_line__automation_name
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_log__automation_name
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_rule_summary__automation_name
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.report_automation_compare
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.view_automation_profiler_log_search
+msgid "Rule"
+msgstr "Regel"
+
+#. module: base_automation_profiler
+#. odoo-python
+#: code:addons/base_automation_profiler/wizard/automation_profiler_compare.py:0
+msgid "Rule ID and name"
+msgstr "Regel-ID und Name"
+
+#. module: base_automation_profiler
+#: model:ir.actions.act_window,name:base_automation_profiler.action_automation_profiler_rule_summary
+#: model:ir.ui.menu,name:base_automation_profiler.menu_automation_profiler_rule_summary
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.view_automation_profiler_rule_summary_graph
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.view_automation_profiler_rule_summary_pivot
+msgid "Rule Summary"
+msgstr "Regelübersicht"
+
+#. module: base_automation_profiler
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.report_automation_compare
+msgid "Rules compared"
+msgstr "Verglichene Regeln"
+
+#. module: base_automation_profiler
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.view_automation_profiler_log_form
+msgid "Run"
+msgstr "Lauf"
+
+#. module: base_automation_profiler
+#. odoo-python
+#: code:addons/base_automation_profiler/wizard/automation_profiler_compare_line.py:0
+msgid "Run the comparison again to print its report."
+msgstr "Führen Sie den Vergleich erneut aus, um seinen Bericht zu drucken."
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_rule_summary__runs
+msgid "Runs"
+msgstr "Läufe"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields.selection,name:base_automation_profiler.selection__automation_profiler_compare_line__status__same
+msgid "Same"
+msgstr "Gleich"
+
+#. module: base_automation_profiler
+#: model:ir.model,name:base_automation_profiler.model_ir_actions_server
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_log__server_action_id
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_rule_summary__server_action_id
+msgid "Server Action"
+msgstr "Serveraktion"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_compare__session_id
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_export__session_id
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_log__session_id
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_rule_summary__session_id
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.view_automation_profiler_log_search
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.view_automation_profiler_rule_summary_search
+msgid "Session"
+msgstr "Sitzung"
+
+#. module: base_automation_profiler
+#: model:ir.ui.menu,name:base_automation_profiler.menu_automation_profiler_session
+msgid "Sessions"
+msgstr "Sitzungen"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_log__is_slow
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.view_automation_profiler_log_search
+msgid "Slow"
+msgstr "Langsam"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_rule_summary__slow_runs
+msgid "Slow Runs"
+msgstr "Langsame Läufe"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_res_config_settings__profiler_slow_threshold_ms
+msgid "Slow Threshold (ms)"
+msgstr "Schwellenwert für langsam (ms)"
+
+#. module: base_automation_profiler
+#: model:ir.actions.act_window,name:base_automation_profiler.action_automation_profiler_log_analysis
+#: model:ir.ui.menu,name:base_automation_profiler.menu_automation_profiler_log_analysis
+msgid "Slowest and Most Frequent"
+msgstr "Langsamste und häufigste"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_session__date_start
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.view_automation_profiler_session_search
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.view_automation_profiler_start_form
+msgid "Start"
+msgstr "Starten"
+
+#. module: base_automation_profiler
+#: model:ir.model,name:base_automation_profiler.model_automation_profiler_start
+msgid "Start Automation Profiling"
+msgstr "Automatisierungs-Profiling starten"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_log__start_offset_ms
+msgid "Start Offset (ms)"
+msgstr "Startversatz (ms)"
+
+#. module: base_automation_profiler
+#: model:ir.actions.act_window,name:base_automation_profiler.action_automation_profiler_start
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.res_config_settings_view_form_inherit
+msgid "Start Profiling"
+msgstr "Profiling starten"
+
+#. module: base_automation_profiler
+#: model_terms:ir.actions.act_window,help:base_automation_profiler.action_automation_profiler_log_analysis
+msgid "Start a profiling window in Settings, then use the database as usual."
+msgstr ""
+"Starten Sie ein Profiling-Zeitfenster in den Einstellungen und nutzen Sie "
+"die Datenbank dann wie gewohnt."
+
+#. module: base_automation_profiler
+#: model_terms:ir.actions.act_window,help:base_automation_profiler.action_automation_profiler_session
+msgid ""
+"Start a window of 15, 30 or 60 minutes in Settings, in the Performance "
+"block."
+msgstr ""
+"Starten Sie in den Einstellungen im Bereich Leistung ein Zeitfenster von 15,"
+" 30 oder 60 Minuten."
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_log__execution_datetime
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.view_automation_profiler_log_search
+msgid "Started"
+msgstr "Gestartet"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_session__user_id
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.view_automation_profiler_session_search
+msgid "Started By"
+msgstr "Ausgelöst von"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_session__state
+msgid "State"
+msgstr "Status"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_compare_line__status
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_log__status
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.view_automation_profiler_compare_line_search
+msgid "Status"
+msgstr "Status"
+
+#. module: base_automation_profiler
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.view_automation_profiler_session_form
+msgid "Stop"
+msgstr "Beenden"
+
+#. module: base_automation_profiler
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.res_config_settings_view_form_inherit
+msgid "Stop Profiling"
+msgstr "Profiling beenden"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_session__stop_reason
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.view_automation_profiler_session_search
+msgid "Stop Reason"
+msgstr "Grund für das Beenden"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields.selection,name:base_automation_profiler.selection__automation_profiler_session__stop_reason__stopped
+msgid "Stopped"
+msgstr "Beendet"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields.selection,name:base_automation_profiler.selection__automation_profiler_log__origin_type__studio
+msgid "Studio"
+msgstr "Studio"
+
+#. module: base_automation_profiler
+#. odoo-python
+#: code:addons/base_automation_profiler/models/automation_profiler_log.py:0
+msgid ""
+"The AI agent runs after the save; this row measures only the queuing of its "
+"job."
+msgstr ""
+"Der KI-Agent läuft nach dem Speichern; diese Zeile misst nur das Einreihen "
+"seines Jobs."
+
+#. module: base_automation_profiler
+#. odoo-python
+#: code:addons/base_automation_profiler/wizard/automation_profiler_compare.py:0
+msgid "The baseline file has no valid entry list."
+msgstr "Die Baseline-Datei hat keine gültige Eintragsliste."
+
+#. module: base_automation_profiler
+#. odoo-python
+#: code:addons/base_automation_profiler/wizard/automation_profiler_compare.py:0
+msgid "The baseline file is larger than 20 MB."
+msgstr "Die Baseline-Datei ist größer als 20 MB."
+
+#. module: base_automation_profiler
+#: model:ir.model.constraint,message:base_automation_profiler.constraint_automation_profiler_log_call_depth_check
+msgid "The call depth starts at 1."
+msgstr "Die Aufruftiefe beginnt bei 1."
+
+#. module: base_automation_profiler
+#: model:ir.model.constraint,message:base_automation_profiler.constraint_automation_profiler_log_chain_depth_check
+msgid "The chain depth cannot be below the call depth."
+msgstr "Die Kettentiefe darf nicht kleiner als die Aufruftiefe sein."
+
+#. module: base_automation_profiler
+#. odoo-python
+#: code:addons/base_automation_profiler/wizard/automation_profiler_compare.py:0
+msgid "The file is not a JSON file."
+msgstr "Die Datei ist keine JSON-Datei."
+
+#. module: base_automation_profiler
+#. odoo-python
+#: code:addons/base_automation_profiler/wizard/automation_profiler_compare.py:0
+msgid "The file is not an automation profiler baseline."
+msgstr "Die Datei ist keine Baseline des Automatisierungs-Profilers."
+
+#. module: base_automation_profiler
+#: model:ir.model.constraint,message:base_automation_profiler.constraint_automation_profiler_log_record_count_check
+msgid "The record count cannot be negative."
+msgstr "Die Anzahl der Datensätze darf nicht negativ sein."
+
+#. module: base_automation_profiler
+#. odoo-python
+#: code:addons/base_automation_profiler/models/res_config_settings.py:0
+msgid "The retention and the row cap must be at least 1."
+msgstr "Die Aufbewahrungsdauer und das Zeilenlimit müssen mindestens 1 sein."
+
+#. module: base_automation_profiler
+#: model:ir.model.constraint,message:base_automation_profiler.constraint_automation_profiler_session_row_cap_check
+msgid "The row cap must be positive."
+msgstr "Das Zeilenlimit muss positiv sein."
+
+#. module: base_automation_profiler
+#: model:ir.model.constraint,message:base_automation_profiler.constraint_automation_profiler_session_row_count_check
+msgid "The row count cannot be negative."
+msgstr "Die Anzahl der Zeilen darf nicht negativ sein."
+
+#. module: base_automation_profiler
+#. odoo-python
+#: code:addons/base_automation_profiler/wizard/automation_profiler_export.py:0
+msgid "The session has no row to export."
+msgstr "Die Sitzung hat keine Zeile zum Exportieren."
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,help:base_automation_profiler.field_automation_profiler_compare__session_id
+msgid "The session recorded on this database after the upgrade."
+msgstr "Die nach dem Upgrade in dieser Datenbank aufgezeichnete Sitzung."
+
+#. module: base_automation_profiler
+#. odoo-python
+#: code:addons/base_automation_profiler/models/res_config_settings.py:0
+msgid "The slow threshold cannot be negative."
+msgstr "Der Schwellenwert für langsam darf nicht negativ sein."
+
+#. module: base_automation_profiler
+#. odoo-python
+#: code:addons/base_automation_profiler/wizard/automation_profiler_compare.py:0
+msgid "The threshold must be above zero."
+msgstr "Der Schwellenwert muss größer als null sein."
+
+#. module: base_automation_profiler
+#: model:ir.model.constraint,message:base_automation_profiler.constraint_automation_profiler_session_dates_check
+msgid "The window must end after it starts."
+msgstr "Das Zeitfenster muss nach seinem Start enden."
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_compare__threshold_pct
+msgid "Threshold (%)"
+msgstr "Schwellenwert (%)"
+
+#. module: base_automation_profiler
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.report_automation_compare
+msgid "Time %"
+msgstr "Zeit %"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_log__duration_ms
+msgid "Time (ms)"
+msgstr "Zeit (ms)"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_compare_line__duration_change_pct
+msgid "Time Change (%)"
+msgstr "Zeitänderung (%)"
+
+#. module: base_automation_profiler
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.view_automation_profiler_log_search
+msgid "Top Rows"
+msgstr "Oberste Zeilen"
+
+#. module: base_automation_profiler
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.view_automation_profiler_log_list
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.view_automation_profiler_rule_summary_list
+msgid "Total"
+msgstr "Gesamt"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_rule_summary__total_ms
+msgid "Total Time (ms)"
+msgstr "Gesamtzeit (ms)"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields.selection,name:base_automation_profiler.selection__automation_profiler_export__export_type__trace
+msgid "Trace for a flame chart"
+msgstr "Trace für ein Flame-Chart"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_log__trigger
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.view_automation_profiler_log_search
+msgid "Trigger"
+msgstr "Auslöser"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields.selection,name:base_automation_profiler.selection__automation_profiler_log__action_kind__update
+msgid "Update Record"
+msgstr "Datensatz aktualisieren"
+
+#. module: base_automation_profiler
+#: model:ir.actions.report,name:base_automation_profiler.action_report_automation_compare
+msgid "Upgrade Report"
+msgstr "Upgrade-Bericht"
+
+#. module: base_automation_profiler
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.view_automation_profiler_compare_form
+msgid ""
+"Upload the baseline file exported before the upgrade and pick the session recorded on this\n"
+"                    database with the same actions."
+msgstr ""
+"Laden Sie die vor dem Upgrade exportierte Baseline-Datei hoch und wählen Sie die in dieser\n"
+"                    Datenbank mit denselben Aktionen aufgezeichnete Sitzung."
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_log__user_id
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.view_automation_profiler_log_search
+msgid "User"
+msgstr "Benutzer"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields.selection,name:base_automation_profiler.selection__automation_profiler_log__action_kind__webhook
+msgid "Webhook"
+msgstr "Webhook"
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,help:base_automation_profiler.field_automation_profiler_log__entry_point
+msgid "Where the chain started: a URL path, a scheduled action or other."
+msgstr "Wo die Kette begann: ein URL-Pfad, eine geplante Aktion oder anderes."
+
+#. module: base_automation_profiler
+#: model:ir.model.fields.selection,name:base_automation_profiler.selection__automation_profiler_session__stop_reason__expired
+msgid "Window expired"
+msgstr "Zeitfenster abgelaufen"
+
+#. module: base_automation_profiler
+#. odoo-python
+#: code:addons/base_automation_profiler/models/automation_profiler_session.py:0
+msgid "Window of %(start)s (%(minutes)s min)"
+msgstr "Zeitfenster vom %(start)s (%(minutes)s Min.)"
+
+#. module: base_automation_profiler
+#: model_terms:ir.ui.view,arch_db:base_automation_profiler.view_automation_profiler_rule_summary_search
+msgid "With Slow Runs"
+msgstr "Mit langsamen Läufen"
+
+#. module: base_automation_profiler
+#. odoo-python
+#: code:addons/base_automation_profiler/wizard/automation_profiler_compare.py:0
+msgid "baseline"
+msgstr "Baseline"
+
+#. module: base_automation_profiler
+#. odoo-python
+#: code:addons/base_automation_profiler/wizard/automation_profiler_compare.py:0
+msgid "compare_id"
+msgstr ""
+
+#. module: base_automation_profiler
+#: model:ir.model.fields,field_description:base_automation_profiler.field_automation_profiler_rule_summary__p95_ms
+msgid "p95 (ms)"
+msgstr "p95 (ms)"

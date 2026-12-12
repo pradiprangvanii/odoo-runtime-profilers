@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Copyright 2026 Pradip Rangvani. License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html). -->
+<odoo>
+    <menuitem id="menu_automation_profiler" name="Automation Profiler" parent="base.menu_automation" sequence="50"
+              groups="base.group_system">
+        <menuitem id="menu_automation_profiler_log_analysis" name="Slowest and Most Frequent"
+                  action="action_automation_profiler_log_analysis" sequence="10" groups="base.group_system"/>
+        <menuitem id="menu_automation_profiler_rule_summary" name="Rule Summary"
+                  action="action_automation_profiler_rule_summary" sequence="15" groups="base.group_system"/>
+        <menuitem id="menu_automation_profiler_log_tree" name="Call Trees" action="action_automation_profiler_log_tree"
+                  sequence="20" groups="base.group_system"/>
+        <menuitem id="menu_automation_profiler_session" name="Sessions" action="action_automation_profiler_session"
+                  sequence="30" groups="base.group_system"/>
+        <menuitem id="menu_automation_profiler_compare" name="Compare with Baseline"
+                  action="action_automation_profiler_compare" sequence="40" groups="base.group_system"/>
+    </menuitem>
+</odoo>

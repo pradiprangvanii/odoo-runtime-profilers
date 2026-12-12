@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Copyright 2026 Pradip Rangvani. License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html). -->
+<odoo>
+    <!-- automation.profiler.start.form -->
+    <record id="view_automation_profiler_start_form" model="ir.ui.view">
+        <field name="name">automation.profiler.start.form</field>
+        <field name="model">automation.profiler.start</field>
+        <field name="arch" type="xml">
+            <form>
+                <div class="text-muted text-wrap mb-3">
+                    Every automation rule and server action run is measured until the window closes. An open window
+                    ends first.
+                </div>
+                <group>
+                    <field name="duration" widget="radio" options="{'horizontal': true}"/>
+                </group>
+                <footer>
+                    <button name="action_start" type="object" string="Start" icon="play_circle" class="btn-primary"
+                            data-hotkey="q"/>
+                    <button special="cancel" string="Cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_automation_profiler_start" model="ir.actions.act_window">
+        <field name="name">Start Profiling</field>
+        <field name="res_model">automation.profiler.start</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

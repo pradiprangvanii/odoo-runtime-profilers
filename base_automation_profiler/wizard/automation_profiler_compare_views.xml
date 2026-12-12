@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Copyright 2026 Pradip Rangvani. License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html). -->
+<odoo>
+    <!-- automation.profiler.compare.form -->
+    <record id="view_automation_profiler_compare_form" model="ir.ui.view">
+        <field name="name">automation.profiler.compare.form</field>
+        <field name="model">automation.profiler.compare</field>
+        <field name="arch" type="xml">
+            <form>
+                <div class="text-muted text-wrap mb-3">
+                    Upload the baseline file exported before the upgrade and pick the session recorded on this
+                    database with the same actions.
+                </div>
+                <group>
+                    <field name="baseline_filename" invisible="1"/>
+                    <field name="baseline_file" filename="baseline_filename"
+                           options="{'accepted_file_extensions': '.json'}"/>
+                    <field name="session_id" options="{'no_create': True}"/>
+                    <field name="threshold_pct"/>
+                </group>
+                <footer>
+                    <button name="action_compare" type="object" string="Compare" icon="balance"
+                            class="btn-primary" data-hotkey="q"/>
+                    <button special="cancel" string="Cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- automation.profiler.compare.line.list -->
+    <record id="view_automation_profiler_compare_line_list" model="ir.ui.view">
+        <field name="name">automation.profiler.compare.line.list</field>
+        <field name="model">automation.profiler.compare.line</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" decoration-danger="status == 'regression'"
+                  decoration-success="status == 'improvement'" decoration-muted="status in ('new', 'missing')">
+                <header>
+                    <button name="action_print_report" type="object" string="Print Upgrade Report" icon="print"
+                            display="always"/>
+                </header>
+                <field name="status" widget="badge" decoration-danger="status == 'regression'"
+                       decoration-success="status == 'improvement'" decoration-info="status in ('new', 'missing')"/>
+                <field name="automation_name"/>
+                <field name="action_name"/>
+                <field name="model"/>
+                <field name="baseline_avg_ms"/>
+                <field name="current_avg_ms"/>
+                <field name="duration_change_pct"/>
+                <field name="baseline_avg_queries"/>
+                <field name="current_avg_queries"/>
+                <field name="query_change_pct"/>
+                <field name="baseline_avg_records"/>
+                <field name="current_avg_records"/>
+                <field name="match_key" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- automation.profiler.compare.line.search -->
+    <record id="view_automation_profiler_compare_line_search" model="ir.ui.view">
+        <field name="name">automation.profiler.compare.line.search</field>
+        <field name="model">automation.profiler.compare.line</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="automation_name"/>
+                <field name="action_name"/>
+                <field name="model"/>
+                <filter name="filter_regression" string="Regressions" domain="[('status', '=', 'regression')]"/>
+                <filter name="filter_improvement" string="Improvements" domain="[('status', '=', 'improvement')]"/>
+                <filter name="filter_unmatched" string="New or Missing"
+                        domain="[('status', 'in', ['new', 'missing'])]"/>
+                <group>
+                    <filter name="group_status" string="Status" context="{'group_by': 'status'}"/>
+                    <filter name="group_model" string="Model" context="{'group_by': 'model'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_automation_profiler_compare" model="ir.actions.act_window">
+        <field name="name">Compare with Baseline</field>
+        <field name="res_model">automation.profiler.compare</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Copyright 2026 Pradip Rangvani. License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html). -->
+<odoo noupdate="1">
+    <record id="config_parameter_slow_threshold_ms" model="ir.config_parameter">
+        <field name="key">base_automation_profiler.slow_threshold_ms</field>
+        <field name="value">250</field>
+    </record>
+
+    <record id="config_parameter_retention_days" model="ir.config_parameter">
+        <field name="key">base_automation_profiler.retention_days</field>
+        <field name="value">7</field>
+    </record>
+
+    <record id="config_parameter_row_cap" model="ir.config_parameter">
+        <field name="key">base_automation_profiler.row_cap</field>
+        <field name="value">200000</field>
+    </record>
+</odoo>
