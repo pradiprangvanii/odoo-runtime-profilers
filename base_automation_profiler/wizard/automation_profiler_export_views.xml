@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Copyright 2026 Pradip Rangvani. License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html). -->
+<odoo>
+    <!-- automation.profiler.export.form -->
+    <record id="view_automation_profiler_export_form" model="ir.ui.view">
+        <field name="name">automation.profiler.export.form</field>
+        <field name="model">automation.profiler.export</field>
+        <field name="arch" type="xml">
+            <form>
+                <group invisible="file">
+                    <field name="export_type" widget="radio"/>
+                    <field name="session_id" options="{'no_create': True}"/>
+                    <field name="log_ids" widget="many2many_tags" invisible="export_type != 'trace'"
+                           options="{'no_create': True}" domain="[('session_id', '=', session_id)]"/>
+                </group>
+                <div class="text-muted text-wrap" invisible="file or export_type != 'trace'">
+                    Open the trace in Perfetto UI or in the Chrome trace viewer. Repeated calls of a rule are merged,
+                    so the chart shows the call tree, not the exact timeline.
+                </div>
+                <div class="text-muted text-wrap" invisible="file or export_type != 'baseline'">
+                    Export the baseline before the upgrade. After the upgrade, record a new window with the same
+                    actions and compare it with this file.
+                </div>
+                <group invisible="not file">
+                    <field name="filename" invisible="1"/>
+                    <field name="file" filename="filename" readonly="1"/>
+                </group>
+                <footer>
+                    <button name="action_generate" type="object" string="Generate" icon="fa-download"
+                            class="btn-primary" invisible="file" data-hotkey="q"/>
+                    <button special="cancel" string="Close" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

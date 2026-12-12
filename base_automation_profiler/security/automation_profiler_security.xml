@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Copyright 2026 Pradip Rangvani. License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html). -->
+<odoo>
+    <record id="automation_profiler_start_own_rule" model="ir.rule">
+        <field name="name">Profiler start dialog: own dialogs only</field>
+        <field name="model_id" ref="model_automation_profiler_start"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+
+    <record id="automation_profiler_export_own_rule" model="ir.rule">
+        <field name="name">Profiler export dialog: own dialogs only</field>
+        <field name="model_id" ref="model_automation_profiler_export"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+
+    <record id="automation_profiler_compare_own_rule" model="ir.rule">
+        <field name="name">Profiler compare dialog: own dialogs only</field>
+        <field name="model_id" ref="model_automation_profiler_compare"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+
+    <record id="automation_profiler_compare_line_own_rule" model="ir.rule">
+        <field name="name">Profiler comparison lines: own dialogs only</field>
+        <field name="model_id" ref="model_automation_profiler_compare_line"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+</odoo>

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Copyright 2026 Pradip Rangvani. License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html). -->
+<odoo>
+    <!-- res.config.settings.form: automation profiler in the Performance block -->
+    <record id="res_config_settings_view_form_inherit" model="ir.ui.view">
+        <field name="name">res.config.settings.form.inherit.base.automation.profiler</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base_setup.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//setting[@id='profiling_enabled_until']" position="after">
+                <setting id="automation_profiler_setting" string="Automation Profiler" groups="base.group_system"
+                         help="Measure time, queries and call chains of automation rules and server actions.">
+                    <div class="content-group">
+                        <div class="mt8" invisible="not profiler_session_id">
+                            <i class="fa fa-fw fa-tachometer text-success" role="img" aria-label="Active"
+                               title="Active"/>
+                            <span>Profiling until </span>
+                            <field name="profiler_active_until" readonly="1" class="oe_inline"/>
+                        </div>
+                        <div class="mt8">
+                            <button name="%(base_automation_profiler.action_automation_profiler_start)d" type="action"
+                                    string="Start Profiling" icon="fa-play-circle" class="btn-link"
+                                    invisible="profiler_session_id"/>
+                            <button name="action_profiler_stop" type="object" string="Stop Profiling"
+                                    icon="fa-stop-circle" class="btn-link" invisible="not profiler_session_id"/>
+                            <button name="%(base_automation_profiler.action_automation_profiler_log_analysis)d"
+                                    type="action" string="Analysis" icon="fa-sitemap" class="btn-link"/>
+                        </div>
+                        <div class="row mt8">
+                            <label for="profiler_slow_threshold_ms" class="col-lg-6 o_light_label"/>
+                            <field name="profiler_slow_threshold_ms" class="col-lg-3"/>
+                        </div>
+                        <div class="row">
+                            <label for="profiler_retention_days" class="col-lg-6 o_light_label"/>
+                            <field name="profiler_retention_days" class="col-lg-3"/>
+                        </div>
+                        <div class="row">
+                            <label for="profiler_row_cap" class="col-lg-6 o_light_label"/>
+                            <field name="profiler_row_cap" class="col-lg-3"/>
+                        </div>
+                        <field name="profiler_session_id" invisible="1"/>
+                    </div>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+</odoo>

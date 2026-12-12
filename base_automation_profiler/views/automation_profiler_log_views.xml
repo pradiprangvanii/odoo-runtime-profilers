@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Copyright 2026 Pradip Rangvani. License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html). -->
+<odoo>
+    <!-- automation.profiler.log.list -->
+    <record id="view_automation_profiler_log_list" model="ir.ui.view">
+        <field name="name">automation.profiler.log.list</field>
+        <field name="model">automation.profiler.log</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" decoration-danger="status == 'failed'" decoration-muted="status == 'rolled_back'"
+                  decoration-warning="is_slow and status == 'done'">
+                <header>
+                    <button name="action_export_trace" type="object" string="Export Trace" icon="fa-download"/>
+                </header>
+                <field name="execution_datetime"/>
+                <field name="automation_name"/>
+                <field name="action_name"/>
+                <field name="trigger_model"/>
+                <field name="trigger" optional="hide"/>
+                <field name="action_kind"/>
+                <field name="call_depth" optional="hide"/>
+                <field name="chain_depth" optional="hide"/>
+                <field name="record_count" sum="Total"/>
+                <field name="call_count" sum="Total"/>
+                <field name="duration_ms" sum="Total"/>
+                <field name="self_duration_ms" sum="Total"/>
+                <field name="max_call_ms" optional="hide"/>
+                <field name="sql_query_count" sum="Total"/>
+                <field name="self_sql_query_count" optional="hide"/>
+                <field name="is_slow"/>
+                <field name="is_recursive" optional="hide"/>
+                <field name="status" widget="badge" decoration-danger="status == 'failed'"
+                       decoration-muted="status == 'rolled_back'" decoration-success="status == 'done'"/>
+                <field name="user_id" optional="hide" widget="many2one_avatar_user"/>
+                <field name="entry_point" optional="hide"/>
+                <field name="session_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- automation.profiler.log.form -->
+    <record id="view_automation_profiler_log_form" model="ir.ui.view">
+        <field name="name">automation.profiler.log.form</field>
+        <field name="model">automation.profiler.log</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0">
+                <header>
+                    <button name="action_export_trace" type="object" string="Export Trace" icon="fa-download"/>
+                    <button name="action_open_automation" type="object" string="Open Rule" icon="fa-external-link"
+                            invisible="not automation_id"/>
+                    <button name="action_deactivate_automation" type="object" string="Deactivate Rule"
+                            icon="fa-ban" groups="base.group_system" invisible="not is_recursive or not automation_id"
+                            confirm="Archive this automation rule? It stops running until you activate it again."/>
+                    <field name="status" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="action_name"/></h1>
+                        <h2 invisible="not automation_name"><field name="automation_name"/></h2>
+                    </div>
+                    <group>
+                        <group string="Run">
+                            <field name="execution_datetime"/>
+                            <field name="trigger_model"/>
+                            <field name="trigger"/>
+                            <field name="action_kind"/>
+                            <field name="user_id" widget="many2one_avatar_user"/>
+                            <field name="entry_point" invisible="parent_id"/>
+                            <field name="note" invisible="not note"/>
+                        </group>
+                        <group string="Measures">
+                            <field name="record_count"/>
+                            <field name="call_count"/>
+                            <field name="duration_ms"/>
+                            <field name="self_duration_ms"/>
+                            <field name="max_call_ms"/>
+                            <field name="sql_query_count"/>
+                            <field name="self_sql_query_count"/>
+                            <field name="is_slow"/>
+                        </group>
+                        <group string="Chain">
+                            <field name="session_id"/>
+                            <field name="parent_id"/>
+                            <field name="call_depth"/>
+                            <field name="chain_depth"/>
+                            <field name="is_recursive"/>
+                            <field name="start_offset_ms"/>
+                            <field name="trace_key" groups="base.group_no_one"/>
+                        </group>
+                        <group string="Origin">
+                            <field name="automation_id"/>
+                            <field name="server_action_id"/>
+                            <field name="origin_type"/>
+                            <field name="origin_module" invisible="origin_type != 'module'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Called Actions" name="calls" invisible="not child_ids">
+                            <field name="child_ids" readonly="1">
+                                <list>
+                                    <field name="automation_name"/>
+                                    <field name="action_name"/>
+                                    <field name="trigger"/>
+                                    <field name="action_kind"/>
+                                    <field name="record_count"/>
+                                    <field name="call_count"/>
+                                    <field name="duration_ms"/>
+                                    <field name="self_duration_ms"/>
+                                    <field name="sql_query_count"/>
+                                    <field name="is_slow"/>
+                                    <field name="is_recursive"/>
+                                    <field name="status"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- automation.profiler.log.pivot -->
+    <record id="view_automation_profiler_log_pivot" model="ir.ui.view">
+        <field name="name">automation.profiler.log.pivot</field>
+        <field name="model">automation.profiler.log</field>
+        <field name="arch" type="xml">
+            <pivot string="Automation Profiler" sample="1">
+                <field name="automation_name" type="row"/>
+                <field name="self_duration_ms" type="measure"/>
+                <field name="call_count" type="measure"/>
+                <field name="self_sql_query_count" type="measure"/>
+                <field name="max_call_ms" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- automation.profiler.log.graph -->
+    <record id="view_automation_profiler_log_graph" model="ir.ui.view">
+        <field name="name">automation.profiler.log.graph</field>
+        <field name="model">automation.profiler.log</field>
+        <field name="arch" type="xml">
+            <graph string="Automation Profiler" type="bar" sample="1">
+                <field name="automation_name"/>
+                <field name="self_duration_ms" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- automation.profiler.log.search -->
+    <record id="view_automation_profiler_log_search" model="ir.ui.view">
+        <field name="name">automation.profiler.log.search</field>
+        <field name="model">automation.profiler.log</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="automation_name"/>
+                <field name="action_name"/>
+                <field name="trigger_model"/>
+                <field name="session_id"/>
+                <field name="trace_key"/>
+                <filter name="filter_top" string="Top Rows" domain="[('call_depth', '=', 1)]"/>
+                <separator/>
+                <filter name="filter_slow" string="Slow" domain="[('is_slow', '=', True)]"/>
+                <filter name="filter_recursive" string="Recursive" domain="[('is_recursive', '=', True)]"/>
+                <filter name="filter_cascade" string="Cascades"
+                        domain="[('call_depth', '=', 1), ('chain_depth', '>=', 2)]"/>
+                <separator/>
+                <filter name="filter_failed" string="Failed" domain="[('status', '=', 'failed')]"/>
+                <filter name="filter_rolled_back" string="Rolled Back" domain="[('status', '=', 'rolled_back')]"/>
+                <separator/>
+                <filter name="filter_execution_datetime" string="Started" date="execution_datetime"/>
+                <group>
+                    <filter name="group_automation" string="Rule" context="{'group_by': 'automation_name'}"/>
+                    <filter name="group_action" string="Action" context="{'group_by': 'action_name'}"/>
+                    <filter name="group_model" string="Model" context="{'group_by': 'trigger_model'}"/>
+                    <filter name="group_kind" string="Kind" context="{'group_by': 'action_kind'}"/>
+                    <filter name="group_trigger" string="Trigger" context="{'group_by': 'trigger'}"/>
+                    <filter name="group_origin" string="Origin" context="{'group_by': 'origin_type'}"/>
+                    <filter name="group_user" string="User" context="{'group_by': 'user_id'}"/>
+                    <filter name="group_session" string="Session" context="{'group_by': 'session_id'}"/>
+                    <filter name="group_day" string="Day" context="{'group_by': 'execution_datetime:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_automation_profiler_log_analysis" model="ir.actions.act_window">
+        <field name="name">Slowest and Most Frequent</field>
+        <field name="res_model">automation.profiler.log</field>
+        <field name="view_mode">pivot,graph,list,form</field>
+        <field name="search_view_id" ref="view_automation_profiler_log_search"/>
+        <field name="context">{'search_default_filter_top': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No profiled run yet</p>
+            <p>Start a profiling window in Settings, then use the database as usual.</p>
+        </field>
+    </record>
+
+    <record id="action_automation_profiler_log_tree" model="ir.actions.act_window">
+        <field name="name">Call Trees</field>
+        <field name="res_model">automation.profiler.log</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('call_depth', '=', 1)]</field>
+        <field name="search_view_id" ref="view_automation_profiler_log_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No profiled chain yet</p>
+            <p>Each row is the first run of a chain; open it to see what it called.</p>
+        </field>
+    </record>
+</odoo>

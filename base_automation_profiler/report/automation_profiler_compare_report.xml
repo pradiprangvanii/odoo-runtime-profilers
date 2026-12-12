@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Copyright 2026 Pradip Rangvani. License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html). -->
+<odoo>
+    <record id="action_report_automation_compare" model="ir.actions.report">
+        <field name="name">Upgrade Report</field>
+        <field name="model">automation.profiler.compare</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">base_automation_profiler.report_automation_compare</field>
+        <field name="report_file">base_automation_profiler.report_automation_compare</field>
+        <field name="print_report_name">'Automation upgrade report - %s' % (object.session_id.name)</field>
+    </record>
+
+    <template id="report_automation_compare">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="compare">
+                <t t-call="web.internal_layout">
+                    <t t-set="summary" t-value="compare._report_summary()"/>
+                    <div class="page">
+                        <h2>Automation Upgrade Report</h2>
+                        <p>
+                            Baseline: <span t-out="compare.baseline_filename or '-'"/><br/>
+                            Session: <span t-field="compare.session_id"/><br/>
+                            Threshold: <span t-out="round(compare.threshold_pct)"/> %
+                        </p>
+                        <table class="table table-sm o_main_table mb-4">
+                            <thead>
+                                <tr>
+                                    <th>Rules compared</th>
+                                    <th>Regressions</th>
+                                    <th>Improvements</th>
+                                    <th>New</th>
+                                    <th>Missing</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td t-out="summary['compared']"/>
+                                    <td t-out="summary['regression']"/>
+                                    <td t-out="summary['improvement']"/>
+                                    <td t-out="summary['new']"/>
+                                    <td t-out="summary['missing']"/>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <h4>Regressions</h4>
+                        <p t-if="not summary['regressions']">No regression above the threshold.</p>
+                        <table t-else="" class="table table-sm o_main_table">
+                            <thead>
+                                <tr>
+                                    <th>Rule</th>
+                                    <th>Action</th>
+                                    <th>Model</th>
+                                    <th class="text-end">Old ms</th>
+                                    <th class="text-end">New ms</th>
+                                    <th class="text-end">Time %</th>
+                                    <th class="text-end">Old queries</th>
+                                    <th class="text-end">New queries</th>
+                                    <th class="text-end">Queries %</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="summary['regressions']" t-as="line" class="o_regression_line">
+                                    <td t-out="line.automation_name"/>
+                                    <td t-out="line.action_name"/>
+                                    <td t-out="line.model"/>
+                                    <td class="text-end" t-out="'%.2f' % line.baseline_avg_ms"/>
+                                    <td class="text-end" t-out="'%.2f' % line.current_avg_ms"/>
+                                    <td class="text-end" t-out="'%+.1f' % line.duration_change_pct"/>
+                                    <td class="text-end" t-out="'%.1f' % line.baseline_avg_queries"/>
+                                    <td class="text-end" t-out="'%.1f' % line.current_avg_queries"/>
+                                    <td class="text-end" t-out="'%+.1f' % line.query_change_pct"/>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>
