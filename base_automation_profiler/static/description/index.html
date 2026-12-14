@@ -1,114 +1,364 @@
-<section class="oe_container">
-    <div class="oe_row oe_spaced">
-        <h2 class="oe_slogan" style="color:#2E5E7E;">Automation Profiler</h2>
-        <h3 class="oe_slogan">Measure time, SQL queries, and call chains of automation rules and server actions during a timed window.</h3>
-        <img src="banner.png" alt="Automation Profiler banner" style="max-width: 720px; width: 100%; height: auto; display: block; margin: 20px auto; border: 1px solid #e2e8f0; border-radius: 6px;"/>
-    </div>
-</section>
+<section class="oe_container" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; color: #0f172a; line-height: 1.6; max-width: 1100px; margin: 0 auto; padding: 16px;">
 
-<section class="oe_container" style="background-color: #f8f9fa; padding: 24px 0;">
-    <div class="oe_row oe_spaced">
-        <h2 class="oe_slogan" style="color:#2E5E7E;">Why You Need Automation Profiler</h2>
-        <h3 class="oe_slogan">Odoo's built-in profiler measures whole requests. It does not tell you which automation rule slowed down a save.</h3>
-        <div style="width: 80%; margin: 0 auto; font-size: 15px; line-height: 1.6;">
-            <p><strong>1. Slow saves with no rule attribution:</strong> When saving a contact, invoice, or order takes seconds, users wait while multiple Studio, module, and manual rules fire inside the transaction. Without per-rule timing and SQL counts, you cannot isolate the bottleneck.</p>
-            <p><strong>2. Hidden rule cascades and infinite loops:</strong> One automation rule can update another model and trigger a second rule, or trigger itself again. Without call trees and recursion flags, diagnosing cascading chains takes hours of log reading.</p>
-            <p><strong>3. Blind spots during Odoo upgrades:</strong> Before and after an upgrade or custom code deployment, you need proof that existing automation rules did not become slower or run more queries.</p>
-            <p><strong>4. Safe for production databases:</strong> Always-on logging adds lock contention and slows everyday users. Automation Profiler adds zero SQL queries outside an active window and writes rows on a separate cursor after the business transaction commits.</p>
+  <!-- 1. Hero: What It Is -->
+  <div style="background-color: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; overflow: hidden; margin-bottom: 32px;">
+    <img src="banner.png" class="img-fluid" style="width: 100%; height: auto; display: block;" alt="Automation Profiler banner showing speedometer mark and summary of call trees, trace export, and baseline compare">
+    <div style="padding: 24px 28px;">
+      <h1 style="font-size: 28px; font-weight: 700; color: #2E5E7E; margin: 0 0 10px 0;">Automation Profiler</h1>
+      <p style="font-size: 16px; color: #334155; margin: 0 0 12px 0;">
+        Measure execution time, SQL query counts, and parent-child call chains for automation rules and server actions during a timed window.
+      </p>
+      <p style="font-size: 14px; color: #475569; margin: 0;">
+        <strong>Version:</strong> Odoo 19.0 Community (19.0.1.1.0) &nbsp;|&nbsp;
+        <strong>License:</strong> LGPL-3 &nbsp;|&nbsp;
+        <strong>Dependency:</strong> Automation Rules (<code>base_automation</code>) &nbsp;|&nbsp;
+        <strong>Audience:</strong> Odoo Administrators, Technical Consultants, and Developers
+      </p>
+    </div>
+  </div>
+
+  <!-- 2. Why Should You Use This Module -->
+  <div style="margin-bottom: 32px;">
+    <h2 style="font-size: 22px; font-weight: 700; color: #2E5E7E; border-bottom: 2px solid #7FD1AE; padding-bottom: 6px; margin-bottom: 16px;">Why Should You Use This Module?</h2>
+    <div class="row">
+      <div class="col-12 col-md-4 mb-3">
+        <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px;">
+          <h3 style="font-size: 16px; font-weight: 700; color: #2E5E7E; margin: 0 0 8px 0;">Isolate Slow Rules per Save</h3>
+          <p style="font-size: 14px; color: #334155; margin: 0;">
+            Standard request profiling groups all execution into one HTTP trace. Automation Profiler breaks out total time, own time, calls, and SQL queries for each automation rule and server action.
+          </p>
         </div>
-    </div>
-</section>
-
-<section class="oe_container">
-    <div class="oe_row oe_spaced">
-        <h2 class="oe_slogan" style="color:#2E5E7E;">All Features</h2>
-        <div style="width: 80%; margin: 0 auto; font-size: 15px; line-height: 1.6;">
-            <h4 style="color:#2E5E7E; margin-top: 16px;">Capture &amp; Production Safety</h4>
-            <ul>
-                <li><strong>Timed profiling windows:</strong> Start a 15, 30, or 60 minute window from General Settings, or stop it early at any time. Starting a new window closes the previous active window cleanly.</li>
-                <li><strong>Zero idle overhead:</strong> Outside an open window, capture checks a cached system parameter and adds zero SQL queries to automation rules or server actions.</li>
-                <li><strong>Batch aggregation:</strong> A bulk write across 500 records records one merged row with 500 records and 500 calls instead of flooding the log table.</li>
-                <li><strong>Non-blocking post-commit writer:</strong> Rows are persisted on a separate database cursor after commit (with retry on serialization conflicts), so profiler errors never abort a business save.</li>
-                <li><strong>Failure and rollback visibility:</strong> Rules that raise errors or run inside rolled-back transactions are captured with Done, Failed, or Rolled Back status.</li>
-                <li><strong>Row cap protection:</strong> A configurable per-window row cap (200,000 by default) closes the window automatically to prevent runaway log growth.</li>
-            </ul>
-
-            <h4 style="color:#2E5E7E; margin-top: 16px;">Call Trees, Cascades &amp; Recursion Control</h4>
-            <ul>
-                <li><strong>Parent-child call trees:</strong> Track which rule or multi-action started the next, with call depth, chain depth, total time, own time, longest call, total queries, own queries, and start offset.</li>
-                <li><strong>Cascade and recursion filters:</strong> Filter directly to multi-level cascades (chain depth of 2 or more), slow runs, failed runs, rolled-back runs, AI runs, or recursive rules.</li>
-                <li><strong>One-click rule inspection and deactivation:</strong> Jump straight to the automation rule from any log row, or safely deactivate a recursive rule with confirmation and an automatic chatter audit note.</li>
-                <li><strong>Action kind and origin tracking:</strong> Classifies Python Code, Update Record, Create Record, Duplicate Record, Multi Actions, Webhook, Message or Activity, AI Agent, and AI Update actions, and identifies Studio, Module, or Manual origin.</li>
-            </ul>
-
-            <h4 style="color:#2E5E7E; margin-top: 16px;">Analytics, Rule Summary &amp; Trace Export</h4>
-            <ul>
-                <li><strong>Pivot, graph, and list analysis:</strong> Slice runs in Slowest and Most Frequent by rule, action, model, kind, trigger, origin, user, session, or day.</li>
-                <li><strong>Rule Summary with p95:</strong> SQL-backed summary ranking actions per session by total time, showing run count, calls, records, average, 95th percentile (p95), maximum time, queries, and slow runs.</li>
-                <li><strong>Perfetto and Chrome trace export:</strong> Export a JSON Trace Event file for an entire session or selected rows, rendering one track per call chain as a flame chart.</li>
-                <li><strong>Entry point and privacy protection:</strong> Records the triggering scheduled action or HTTP URL path without query strings, masks access tokens as <code>&lt;token&gt;</code>, and never stores record field values.</li>
-            </ul>
-
-            <h4 style="color:#2E5E7E; margin-top: 16px;">Upgrade Comparison &amp; Developer CI</h4>
-            <ul>
-                <li><strong>Baseline export and comparison:</strong> Export a JSON baseline before an upgrade, profile the same flows after the upgrade, and compare with a configurable regression threshold (25% by default).</li>
-                <li><strong>Three-tier cross-database matching:</strong> Matches rules by external ID first, then rule ID and names, then model and names, listing regressions, improvements, new rules, and missing rules.</li>
-                <li><strong>PDF Upgrade Report:</strong> Print a one-click PDF summary showing compared counts and detailed time/query deltas for every regression.</li>
-                <li><strong>Automated test budget helper:</strong> Use <code>AutomationBudgetMixin.assertAutomationBudget(max_ms=250, max_queries=30)</code> in Python tests (with <code>AUTOMATION_BUDGET_MS_FACTOR</code> support for CI) to catch slow or query-heavy rules before deployment.</li>
-                <li><strong>Automatic retention cleanup:</strong> Daily autovacuum deletes log rows older than the configured retention period (7 days by default) and closes expired windows.</li>
-            </ul>
+      </div>
+      <div class="col-12 col-md-4 mb-3">
+        <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px;">
+          <h3 style="font-size: 16px; font-weight: 700; color: #2E5E7E; margin: 0 0 8px 0;">Trace Cascades and Loops</h3>
+          <p style="font-size: 14px; color: #334155; margin: 0;">
+            One record save can trigger secondary rules across models or cause a rule to re-enter itself. Call trees record parent-to-child links, call depth, chain depth, and recursive runs.
+          </p>
         </div>
+      </div>
+      <div class="col-12 col-md-4 mb-3">
+        <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px;">
+          <h3 style="font-size: 16px; font-weight: 700; color: #2E5E7E; margin: 0 0 8px 0;">Protect Production Traffic</h3>
+          <p style="font-size: 14px; color: #334155; margin: 0;">
+            Always-on logging adds write lock contention to busy databases. Outside an active 15, 30, or 60 minute window, capture checks a cached parameter and adds zero SQL queries.
+          </p>
+        </div>
+      </div>
     </div>
-</section>
+  </div>
 
-<section class="oe_container">
-    <div class="oe_row oe_spaced">
-        <h2 class="oe_slogan" style="color:#2E5E7E;">Start a profiling window</h2>
-        <h3 class="oe_slogan">Pick 15, 30 or 60 minutes. Outside a window the module adds no query.</h3>
-        <img src="01_start_dialog.png" alt="Start a profiling window dialog" style="max-width: 960px; width: 100%; height: auto; display: block; margin: 16px auto; border: 1px solid #ddd; border-radius: 4px;"/>
+  <!-- 3. Who Is This Module For -->
+  <div style="margin-bottom: 32px;">
+    <h2 style="font-size: 22px; font-weight: 700; color: #2E5E7E; border-bottom: 2px solid #7FD1AE; padding-bottom: 6px; margin-bottom: 16px;">Who Is This Module For?</h2>
+    <div style="overflow-x: auto; margin-bottom: 16px;">
+      <table style="width: 100%; border-collapse: collapse; font-size: 14px; background-color: #ffffff; border: 1px solid #cbd5e1;">
+        <thead>
+          <tr style="background-color: #2E5E7E; color: #ffffff; text-align: left;">
+            <th style="padding: 10px 12px; border: 1px solid #2E5E7E;">Role</th>
+            <th style="padding: 10px 12px; border: 1px solid #2E5E7E;">Capabilities</th>
+            <th style="padding: 10px 12px; border: 1px solid #2E5E7E;">Access Boundaries</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="padding: 10px 12px; border: 1px solid #cbd5e1; font-weight: 700;">Administrator (Settings)</td>
+            <td style="padding: 10px 12px; border: 1px solid #cbd5e1;">Starts or stops windows in General Settings, views analysis, call trees, rule summaries, and sessions, exports traces and baselines, runs comparisons, and deactivates recursive rules.</td>
+            <td style="padding: 10px 12px; border: 1px solid #cbd5e1;">Log rows are read and delete only (no edits or copies); wizard dialogs are restricted to their creator.</td>
+          </tr>
+          <tr style="background-color: #f8fafc;">
+            <td style="padding: 10px 12px; border: 1px solid #cbd5e1; font-weight: 700;">Business / Internal User</td>
+            <td style="padding: 10px 12px; border: 1px solid #cbd5e1;">Triggers normal automation rules while a window is open so administrators see real user workload and actor attribution.</td>
+            <td style="padding: 10px 12px; border: 1px solid #cbd5e1;">Has zero read, create, write, or delete access to profiler menus, settings, sessions, logs, or wizards.</td>
+          </tr>
+          <tr>
+            <td style="padding: 10px 12px; border: 1px solid #cbd5e1; font-weight: 700;">Developer / CI Engineer</td>
+            <td style="padding: 10px 12px; border: 1px solid #cbd5e1;">Uses Perfetto / Chrome trace exports, three-tier baseline JSON comparisons, PDF upgrade reports, and <code>AutomationBudgetMixin.assertAutomationBudget</code> in Python tests.</td>
+            <td style="padding: 10px 12px; border: 1px solid #cbd5e1;">Test budget blocks run in memory inside the test transaction without opening a profiling window or writing log rows.</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
-</section>
-
-<section class="oe_container">
-    <div class="oe_row oe_spaced">
-        <h2 class="oe_slogan" style="color:#2E5E7E;">Find the slowest rules</h2>
-        <h3 class="oe_slogan">Own time, calls, own queries and the longest call per rule, as a pivot, a graph or a list.</h3>
-        <img src="02_analysis.png" alt="Slowest and Most Frequent rules analysis view" style="max-width: 960px; width: 100%; height: auto; display: block; margin: 16px auto; border: 1px solid #ddd; border-radius: 4px;"/>
+    <div style="background-color: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px 18px; font-size: 14px; color: #334155;">
+      <p style="margin: 0 0 6px 0;"><strong>Ideal for:</strong> Odoo administrators, consultants, and developers diagnosing slow record saves, cascading Studio or module rules, and post-upgrade performance regressions.</p>
+      <p style="margin: 0 0 6px 0;"><strong>Requirements:</strong> Odoo 19.0 with Automation Rules (<code>base_automation</code>), QWeb PDF support for upgrade reports, and an account in <code>Administration / Settings</code>.</p>
+      <p style="margin: 0;"><strong>Not intended for:</strong> Line-by-line profiling of arbitrary Python methods outside automation rules and server actions, capturing record field values, or exposing telemetry to non-admin users.</p>
     </div>
-</section>
+  </div>
 
-<section class="oe_container">
-    <div class="oe_row oe_spaced">
-        <h2 class="oe_slogan" style="color:#2E5E7E;">Follow the call chain</h2>
-        <h3 class="oe_slogan">A rule started by another rule shows below it, with its trigger, its time and its queries.</h3>
-        <img src="03_call_tree.png" alt="Automation Profiler call chain form view" style="max-width: 960px; width: 100%; height: auto; display: block; margin: 16px auto; border: 1px solid #ddd; border-radius: 4px;"/>
+  <!-- 4. Real-World Use Cases -->
+  <div style="margin-bottom: 32px;">
+    <h2 style="font-size: 22px; font-weight: 700; color: #2E5E7E; border-bottom: 2px solid #7FD1AE; padding-bottom: 6px; margin-bottom: 10px;">Real-World Use Cases</h2>
+    <p style="font-size: 13px; color: #475569; margin: 0 0 14px 0;">Illustrative examples using demonstration rules and sample profiling sessions:</p>
+    <div class="row">
+      <div class="col-12 col-md-4 mb-3">
+        <div style="background-color: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 16px;">
+          <h3 style="font-size: 16px; font-weight: 700; color: #2E5E7E; margin: 0 0 8px 0;">Isolate a Slow Contact Save</h3>
+          <p style="font-size: 13px; color: #334155; margin: 0;">
+            <strong>Scenario:</strong> Saving a partner record runs multiple rules at once. An administrator starts a 15-minute window, opens Slowest and Most Frequent, and sees Job Position Follow-up accounting for 263.41 ms and 73 own queries.
+          </p>
+        </div>
+      </div>
+      <div class="col-12 col-md-4 mb-3">
+        <div style="background-color: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 16px;">
+          <h3 style="font-size: 16px; font-weight: 700; color: #2E5E7E; margin: 0 0 8px 0;">Stop a Recursive Rule Loop</h3>
+          <p style="font-size: 13px; color: #334155; margin: 0;">
+            <strong>Scenario:</strong> Chain Rule A updates a related category and triggers itself again at call depth 3. Call Trees flags the row Recursive, and the administrator clicks Deactivate Rule to archive it with a chatter audit note.
+          </p>
+        </div>
+      </div>
+      <div class="col-12 col-md-4 mb-3">
+        <div style="background-color: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 16px;">
+          <h3 style="font-size: 16px; font-weight: 700; color: #2E5E7E; margin: 0 0 8px 0;">Verify an Upgrade Baseline</h3>
+          <p style="font-size: 13px; color: #334155; margin: 0;">
+            <strong>Scenario:</strong> Before upgrading, a team exports a session baseline JSON file. After running the same flows on the upgraded database, Compare with Baseline flags regressions above 25% and prints a PDF Upgrade Report.
+          </p>
+        </div>
+      </div>
     </div>
-</section>
+  </div>
 
-<section class="oe_container">
-    <div class="oe_row oe_spaced">
-        <h2 class="oe_slogan" style="color:#2E5E7E;">Keep a record of every window</h2>
-        <h3 class="oe_slogan">Each window shows who started it, how many rows it wrote and why it ended.</h3>
-        <img src="04_sessions.png" alt="Profiling sessions history view" style="max-width: 960px; width: 100%; height: auto; display: block; margin: 16px auto; border: 1px solid #ddd; border-radius: 4px;"/>
+  <!-- 5. Standard Odoo vs. This Module -->
+  <div style="margin-bottom: 32px;">
+    <h2 style="font-size: 22px; font-weight: 700; color: #2E5E7E; border-bottom: 2px solid #7FD1AE; padding-bottom: 6px; margin-bottom: 16px;">Standard Odoo vs. This Module</h2>
+    <div style="overflow-x: auto;">
+      <table style="width: 100%; border-collapse: collapse; font-size: 14px; background-color: #ffffff; border: 1px solid #cbd5e1;">
+        <thead>
+          <tr style="background-color: #2E5E7E; color: #ffffff; text-align: left;">
+            <th style="padding: 10px 12px; border: 1px solid #2E5E7E;">Capability</th>
+            <th style="padding: 10px 12px; border: 1px solid #2E5E7E;">Standard Odoo 19.0 (ir.profile &amp; Automation Rules)</th>
+            <th style="padding: 10px 12px; border: 1px solid #2E5E7E;">With Automation Profiler</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="padding: 10px 12px; border: 1px solid #cbd5e1; font-weight: 700;">Rule &amp; Action Attribution</td>
+            <td style="padding: 10px 12px; border: 1px solid #cbd5e1;">Captures Python call stacks and SQL per HTTP request without per-rule grouping or p95 rollups.</td>
+            <td style="padding: 10px 12px; border: 1px solid #cbd5e1;">Attributes time, own time, longest call, queries, own queries, origin, and kind per rule and server action.</td>
+          </tr>
+          <tr style="background-color: #f8fafc;">
+            <td style="padding: 10px 12px; border: 1px solid #cbd5e1; font-weight: 700;">Call Trees &amp; Failure States</td>
+            <td style="padding: 10px 12px; border: 1px solid #cbd5e1;">No cascade view showing which automation rule triggered another or which rules rolled back.</td>
+            <td style="padding: 10px 12px; border: 1px solid #cbd5e1;">Links parent and child calls, detects recursion, tracks Done / Failed / Rolled Back status, and exports flame-chart traces.</td>
+          </tr>
+          <tr>
+            <td style="padding: 10px 12px; border: 1px solid #cbd5e1; font-weight: 700;">Production Safety &amp; Privacy</td>
+            <td style="padding: 10px 12px; border: 1px solid #cbd5e1;">Request profiling runs across full code paths and exposes raw SQL frames when enabled.</td>
+            <td style="padding: 10px 12px; border: 1px solid #cbd5e1;">Adds zero queries outside open windows, persists post-commit on a separate cursor, masks path tokens, and skips field values.</td>
+          </tr>
+          <tr style="background-color: #f8fafc;">
+            <td style="padding: 10px 12px; border: 1px solid #cbd5e1; font-weight: 700;">Upgrade &amp; Test Verification</td>
+            <td style="padding: 10px 12px; border: 1px solid #cbd5e1;">No built-in cross-database baseline diff or automation-rule budget assertion for Python tests.</td>
+            <td style="padding: 10px 12px; border: 1px solid #cbd5e1;">Compares JSON baselines across three match tiers, prints a PDF Upgrade Report, and provides <code>assertAutomationBudget</code>.</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
-</section>
+  </div>
 
-<section class="oe_container">
-    <div class="oe_row oe_spaced">
-        <h2 class="oe_slogan" style="color:#2E5E7E;">Configuration &amp; Access</h2>
-        <ul style="width: 75%; margin: 0 auto; font-size: 15px; line-height: 1.6;">
-            <li>Depends on <strong>Automation Rules</strong> (<code>base_automation</code>) only. Works on Odoo 19.0 Community and Enterprise.</li>
-            <li>In developer mode, open <strong>Settings &rarr; General Settings &rarr; Performance</strong> to set Slow Threshold (250 ms), Keep Log Rows (7 days), and Row Cap per Window (200,000).</li>
-            <li>Access menus under <strong>Settings &rarr; Technical &rarr; Automation &rarr; Automation Profiler</strong>: Slowest and Most Frequent, Rule Summary, Call Trees, Sessions, and Compare with Baseline.</li>
-            <li>Only users with <strong>Administration / Settings</strong> access see the menus, settings, sessions, and log rows.</li>
-            <li>Full setup instructions and verification steps are included in <code>docs/SETUP.md</code>.</li>
+  <!-- 7. Features + Interleaved Annotated Visual Proof -->
+  <div style="margin-bottom: 32px;">
+    <h2 style="font-size: 22px; font-weight: 700; color: #2E5E7E; border-bottom: 2px solid #7FD1AE; padding-bottom: 6px; margin-bottom: 20px;">Core Capabilities in Practice</h2>
+
+    <!-- Feature 1 -->
+    <div class="row align-items-center mb-4" style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px;">
+      <div class="col-12 col-md-5 mb-3 mb-md-0">
+        <h3 style="font-size: 18px; font-weight: 700; color: #2E5E7E; margin: 0 0 8px 0;">1. Timed Profiling Windows</h3>
+        <p style="font-size: 14px; color: #334155; margin: 0 0 8px 0;">
+          Open <strong>Settings &gt; General Settings &gt; Performance</strong> and click <strong>Start Profiling</strong> to pick a 15, 30, or 60 minute window. Starting a new window closes any prior open window cleanly.
+        </p>
+        <p style="font-size: 14px; color: #334155; margin: 0;">
+          Outside an active window, capture reads a cached system parameter and adds zero SQL queries to automation rules or server actions.
+        </p>
+      </div>
+      <div class="col-12 col-md-7">
+        <img src="01_start_dialog.png" class="img-fluid" style="border: 1px solid #cbd5e1; border-radius: 6px; width: 100%; height: auto;" alt="Start Profiling modal offering 15 minutes, 30 minutes, and 60 minutes duration options">
+        <p style="font-size: 12px; color: #475569; margin: 6px 0 0 0;">Start Profiling dialog with fixed 15, 30, and 60 minute window options.</p>
+      </div>
+    </div>
+
+    <!-- Feature 2 -->
+    <div class="row align-items-center mb-4" style="background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px;">
+      <div class="col-12 col-md-5 order-md-2 mb-3 mb-md-0">
+        <h3 style="font-size: 18px; font-weight: 700; color: #2E5E7E; margin: 0 0 8px 0;">2. Slice Slowest and Most Frequent Rules</h3>
+        <p style="font-size: 14px; color: #334155; margin: 0 0 8px 0;">
+          Open <strong>Slowest and Most Frequent</strong> to analyze captured runs in pivot, bar graph, list, or form views. Group by rule, action, model, action kind, trigger, origin (Studio, Module, or Manual), user, session, or day.
+        </p>
+        <p style="font-size: 14px; color: #334155; margin: 0;">
+          Bulk writes merge into one row per chain position, tracking total calls and distinct records without flooding the log table.
+        </p>
+      </div>
+      <div class="col-12 col-md-7 order-md-1">
+        <img src="02_analysis.png" class="img-fluid" style="border: 1px solid #cbd5e1; border-radius: 6px; width: 100%; height: auto;" alt="Slowest and Most Frequent pivot view displaying Own Time, Calls, Own Queries, and Longest Call per rule">
+        <p style="font-size: 12px; color: #475569; margin: 6px 0 0 0;">Pivot view ranking top-level rules by Own Time (ms), Calls, Own Queries, and Longest Call (ms).</p>
+      </div>
+    </div>
+
+    <!-- Feature 3 -->
+    <div class="row align-items-center mb-4" style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px;">
+      <div class="col-12 col-md-5 mb-3 mb-md-0">
+        <h3 style="font-size: 18px; font-weight: 700; color: #2E5E7E; margin: 0 0 8px 0;">3. Follow Call Trees and Stop Loops</h3>
+        <p style="font-size: 14px; color: #334155; margin: 0 0 8px 0;">
+          Open <strong>Call Trees</strong> to inspect parent-child execution chains, entry points (cron job or masked URL path), action kind, and <strong>Called Actions</strong> tabs. Filter directly to <strong>Cascades</strong>, <strong>Recursive</strong>, <strong>Slow</strong>, <strong>AI</strong>, <strong>Failed</strong>, or <strong>Rolled Back</strong> runs.
+        </p>
+        <p style="font-size: 14px; color: #334155; margin: 0;">
+          Jump to any rule via <strong>Open Rule</strong>, or click <strong>Deactivate Rule</strong> on a recursive row to archive it with confirmation and an audit chatter note.
+        </p>
+      </div>
+      <div class="col-12 col-md-7">
+        <img src="03_call_tree.png" class="img-fluid" style="border: 1px solid #cbd5e1; border-radius: 6px; width: 100%; height: auto;" alt="Call Trees form view showing Execute Code, Chain Rule A, chain depth, origin, and Called Actions child row Chain Rule B">
+        <p style="font-size: 12px; color: #475569; margin: 6px 0 0 0;">Call tree detail showing entry point, chain depth, origin, Export Trace, Open Rule, and Called Actions.</p>
+      </div>
+    </div>
+
+    <!-- Feature 4 -->
+    <div class="row align-items-center mb-4" style="background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px;">
+      <div class="col-12 col-md-5 order-md-2 mb-3 mb-md-0">
+        <h3 style="font-size: 18px; font-weight: 700; color: #2E5E7E; margin: 0 0 8px 0;">4. Session History, Row Caps, and Trace Export</h3>
+        <p style="font-size: 14px; color: #334155; margin: 0 0 8px 0;">
+          Every profiling window is logged under <strong>Sessions</strong> with its owner, timestamps, row count, and stop reason (<strong>Stopped</strong>, <strong>Replaced by a new window</strong>, <strong>Row cap reached</strong>, or <strong>Window expired</strong>).
+        </p>
+        <p style="font-size: 14px; color: #334155; margin: 0;">
+          From any session or selected log rows, click <strong>Export Trace</strong> to download a JSON Trace Event file for Perfetto UI or Chrome trace flame charts.
+        </p>
+      </div>
+      <div class="col-12 col-md-7 order-md-1">
+        <img src="04_sessions.png" class="img-fluid" style="border: 1px solid #cbd5e1; border-radius: 6px; width: 100%; height: auto;" alt="Profiling Sessions list view displaying session names, Started By, timestamps, Stop Reason, Rows, and State">
+        <p style="font-size: 12px; color: #475569; margin: 6px 0 0 0;">Sessions list recording window timestamps, Started By user, written row count, and Stop Reason.</p>
+      </div>
+    </div>
+
+    <!-- Feature 5 -->
+    <div class="row align-items-center mb-4" style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px;">
+      <div class="col-12 col-md-5 mb-3 mb-md-0">
+        <h3 style="font-size: 18px; font-weight: 700; color: #2E5E7E; margin: 0 0 8px 0;">5. Rank Actions with p95 in Rule Summary</h3>
+        <p style="font-size: 14px; color: #334155; margin: 0 0 8px 0;">
+          Open <strong>Rule Summary</strong> for a SQL-backed database view ranking every action per session by total time. Inspect runs, average time, 95th percentile (p95), maximum time, query totals, and slow-run counts.
+        </p>
+        <p style="font-size: 14px; color: #334155; margin: 0;">
+          Rows with slow runs stand out immediately, and pivot or bar graph views aggregate totals across sessions or models.
+        </p>
+      </div>
+      <div class="col-12 col-md-7">
+        <img src="05_rule_summary.png" class="img-fluid" style="border: 1px solid #cbd5e1; border-radius: 6px; width: 100%; height: auto;" alt="Rule Summary list view displaying Session, Rule, Action, Model, Runs, Average, p95, Max, Total Time, and Queries">
+        <p style="font-size: 12px; color: #475569; margin: 6px 0 0 0;">Rule Summary ranking actions by Total Time (ms) alongside Average, p95, Max, and SQL Queries.</p>
+      </div>
+    </div>
+
+    <!-- Feature 6 -->
+    <div class="row align-items-center" style="background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px;">
+      <div class="col-12 col-md-5 order-md-2 mb-3 mb-md-0">
+        <h3 style="font-size: 18px; font-weight: 700; color: #2E5E7E; margin: 0 0 8px 0;">6. Baseline Compare and PDF Upgrade Report</h3>
+        <p style="font-size: 14px; color: #334155; margin: 0 0 8px 0;">
+          Export a JSON baseline from any session before an upgrade, then run <strong>Compare with Baseline</strong> on the target database with a configurable regression threshold (25% by default).
+        </p>
+        <p style="font-size: 14px; color: #334155; margin: 0;">
+          Rules match across three tiers (External ID, Rule ID and names, then Model and names), sorting regressions first with a one-click <strong>Print Upgrade Report</strong> PDF action.
+        </p>
+      </div>
+      <div class="col-12 col-md-7 order-md-1">
+        <img src="06_baseline_comparison.png" class="img-fluid" style="border: 1px solid #cbd5e1; border-radius: 6px; width: 100%; height: auto;" alt="Comparison result list showing Regression, New, and Missing badges with time and query percentage deltas and Print Upgrade Report button">
+        <p style="font-size: 12px; color: #475569; margin: 6px 0 0 0;">Baseline comparison listing Regression, New, and Missing entries with time and query deltas plus Print Upgrade Report.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9. Quick Start -->
+  <div style="margin-bottom: 32px; background-color: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 20px;">
+    <h2 style="font-size: 22px; font-weight: 700; color: #2E5E7E; margin: 0 0 12px 0;">Quick Start</h2>
+    <ol style="font-size: 14px; color: #334155; padding-left: 20px; margin: 0;">
+      <li style="margin-bottom: 6px;">Install <strong>Automation Profiler</strong> from Apps (depends only on <code>base_automation</code>) using an account in <strong>Administration / Settings</strong>.</li>
+      <li style="margin-bottom: 6px;">Activate developer mode, open <strong>Settings &gt; General Settings &gt; Performance &gt; Automation Profiler</strong>, verify Slow Threshold (250 ms), Keep Log Rows (7 days), and Row Cap per Window (200,000), then click <strong>Start Profiling</strong> for 15, 30, or 60 minutes.</li>
+      <li style="margin-bottom: 0;">Run normal business saves, inspect results under <strong>Settings &gt; Technical &gt; Automation &gt; Automation Profiler</strong> (Slowest and Most Frequent, Rule Summary, Call Trees, Sessions, Compare with Baseline), and click <strong>Stop Profiling</strong> when done.</li>
+    </ol>
+  </div>
+
+  <!-- 10. Compatibility and Requirements -->
+  <div style="margin-bottom: 32px;">
+    <h2 style="font-size: 22px; font-weight: 700; color: #2E5E7E; border-bottom: 2px solid #7FD1AE; padding-bottom: 6px; margin-bottom: 16px;">Compatibility and Requirements</h2>
+    <div style="overflow-x: auto;">
+      <table style="width: 100%; border-collapse: collapse; font-size: 14px; background-color: #ffffff; border: 1px solid #cbd5e1;">
+        <thead>
+          <tr style="background-color: #2E5E7E; color: #ffffff; text-align: left;">
+            <th style="padding: 10px 12px; border: 1px solid #2E5E7E;">Environment / Component</th>
+            <th style="padding: 10px 12px; border: 1px solid #2E5E7E;">Details</th>
+            <th style="padding: 10px 12px; border: 1px solid #2E5E7E;">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="padding: 10px 12px; border: 1px solid #cbd5e1; font-weight: 700;">Odoo Version &amp; Edition</td>
+            <td style="padding: 10px 12px; border: 1px solid #cbd5e1;">Odoo 19.0 Community (19.0.1.1.0; unit test suite and live browser workflows verified); no Enterprise dependencies</td>
+            <td style="padding: 10px 12px; border: 1px solid #cbd5e1;">Verified (Community); Enterprise not verified</td>
+          </tr>
+          <tr style="background-color: #f8fafc;">
+            <td style="padding: 10px 12px; border: 1px solid #cbd5e1; font-weight: 700;">Odoo.sh &amp; On-Premise</td>
+            <td style="padding: 10px 12px; border: 1px solid #cbd5e1;">Pure Python Odoo addon using standard PostgreSQL cursors and QWeb PDF reporting; no external services or daemons</td>
+            <td style="padding: 10px 12px; border: 1px solid #cbd5e1;">Supported by available evidence</td>
+          </tr>
+          <tr>
+            <td style="padding: 10px 12px; border: 1px solid #cbd5e1; font-weight: 700;">Odoo Online (SaaS)</td>
+            <td style="padding: 10px 12px; border: 1px solid #cbd5e1;">Custom Python modules cannot be installed on Odoo Online</td>
+            <td style="padding: 10px 12px; border: 1px solid #cbd5e1;">Not supported</td>
+          </tr>
+          <tr style="background-color: #f8fafc;">
+            <td style="padding: 10px 12px; border: 1px solid #cbd5e1; font-weight: 700;">Dependencies &amp; Languages</td>
+            <td style="padding: 10px 12px; border: 1px solid #cbd5e1;">Depends on Automation Rules (<code>base_automation</code>); ships English UI and German translation (<code>i18n/de.po</code>)</td>
+            <td style="padding: 10px 12px; border: 1px solid #cbd5e1;">Verified</td>
+          </tr>
+          <tr>
+            <td style="padding: 10px 12px; border: 1px solid #cbd5e1; font-weight: 700;">Access &amp; Company Scope</td>
+            <td style="padding: 10px 12px; border: 1px solid #cbd5e1;">All profiler models, menus, and settings are restricted to <code>base.group_system</code>; profiles database-wide rule runs</td>
+            <td style="padding: 10px 12px; border: 1px solid #cbd5e1;">Verified</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 11. Technical Architecture & Governance -->
+  <div style="margin-bottom: 32px; background-color: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 18px;">
+    <h2 style="font-size: 19px; font-weight: 700; color: #2E5E7E; margin: 0 0 10px 0;">Technical Architecture and Governance</h2>
+    <ul style="font-size: 14px; color: #334155; padding-left: 18px; margin: 0;">
+      <li style="margin-bottom: 6px;"><strong>Security &amp; Read-Only Logs:</strong> Defined in <code>security/ir.model.access.csv</code> and <code style="overflow-wrap: anywhere;">security/automation_profiler_security.xml</code> so only <code>base.group_system</code> reads or deletes log rows, while transient dialogs restrict access to their creator (<code>create_uid = user.id</code>).</li>
+      <li style="margin-bottom: 6px;"><strong>Transaction Isolation &amp; Retry:</strong> Hooks <code>base.automation._process</code> and <code>ir.actions.server._run</code>, buffers chains on the cursor, and writes after commit or rollback on a separate cursor with up to 5 concurrency retries.</li>
+      <li style="margin-bottom: 6px;"><strong>Privacy &amp; Token Masking:</strong> Stores execution metadata only (no record field values and no URL query strings), masking UUID, hex, and mixed-case token path segments as <code>&lt;token&gt;</code>.</li>
+      <li style="margin-bottom: 0;"><strong>Retention, Row Cap &amp; Cleanup:</strong> Ends active windows at the configured row cap, deletes expired rows via Odoo's built-in <code>Base: Auto-vacuum internal data</code> job, and removes runtime parameters on uninstall.</li>
+    </ul>
+  </div>
+
+  <!-- 12 & 13. Technical FAQ + Changelog -->
+  <div class="row mb-4">
+    <div class="col-12 col-md-7 mb-3">
+      <div style="background-color: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 18px;">
+        <h2 style="font-size: 19px; font-weight: 700; color: #2E5E7E; margin: 0 0 10px 0;">Technical FAQ and Buyer Objections</h2>
+        <p style="font-size: 14px; color: #0f172a; font-weight: 700; margin: 0 0 2px 0;">Does installing the module slow down saves when no window is open?</p>
+        <p style="font-size: 13px; color: #334155; margin: 0 0 10px 0;">No. Outside an open window, capture checks a cached system parameter and adds zero SQL queries to rule or action execution.</p>
+        <p style="font-size: 14px; color: #0f172a; font-weight: 700; margin: 0 0 2px 0;">Can a profiler failure abort a user's business save?</p>
+        <p style="font-size: 13px; color: #334155; margin: 0 0 10px 0;">No. Capture errors disable profiling for the rest of the transaction and log a warning, while database writes run on a separate post-commit cursor.</p>
+        <p style="font-size: 14px; color: #0f172a; font-weight: 700; margin: 0 0 2px 0;">Does it record customer field values or query tokens?</p>
+        <p style="font-size: 13px; color: #334155; margin: 0 0 10px 0;">No. Log rows omit record field values and URL query strings, and mask token-like URL path segments as <code>&lt;token&gt;</code> before storage.</p>
+        <p style="font-size: 14px; color: #0f172a; font-weight: 700; margin: 0 0 2px 0;">How are repeated calls or AI agent rules measured?</p>
+        <p style="font-size: 13px; color: #334155; margin: 0;">Repeated calls at one chain position merge into one row with summed calls and longest-call time; AI Agent rows measure job queuing, while AI Update rows include the model call made during save.</p>
+      </div>
+    </div>
+    <div class="col-12 col-md-5 mb-3">
+      <div style="background-color: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 18px;">
+        <h2 style="font-size: 19px; font-weight: 700; color: #2E5E7E; margin: 0 0 10px 0;">Changelog</h2>
+        <p style="font-size: 14px; font-weight: 700; color: #2E5E7E; margin: 0 0 6px 0;">Version 19.0.1.1.0</p>
+        <ul style="font-size: 13px; color: #334155; padding-left: 18px; margin: 0;">
+          <li style="margin-bottom: 4px;">Timed 15, 30, and 60 minute profiling windows in General Settings with automatic row-cap and autovacuum expiry cleanup.</li>
+          <li style="margin-bottom: 4px;">Call tree capture with parent-child links, own time and own query isolation, failure and rollback states, and recursive rule deactivation.</li>
+          <li style="margin-bottom: 4px;">SQL-backed Rule Summary with p95 latency and Perfetto / Chrome JSON Trace Event export.</li>
+          <li style="margin-bottom: 0;">Three-tier baseline JSON comparison wizard, QWeb PDF Upgrade Report, German translation (<code>de.po</code>), and <code>assertAutomationBudget</code> test mixin.</li>
         </ul>
+      </div>
     </div>
-</section>
+  </div>
 
-<section class="oe_container oe_dark" style="padding: 30px;">
-    <div class="oe_row oe_spaced text-center">
-        <h3 class="oe_slogan">Pradip Rangvani</h3>
-        <p><a href="https://pradiprangvani.cv">pradiprangvani.cv</a> &middot; License LGPL-3.0 or later. Odoo 19.0.</p>
-    </div>
+  <!-- 14. Support & Legal Notice Footer -->
+  <div style="background-color: #fffbeb; border: 1px solid #f59e0b; border-radius: 8px; padding: 16px; font-size: 13px; color: #78350f;">
+    <strong>Support and Legal Notice:</strong> Maintained by <strong>Pradip Rangvani</strong> (https://pradiprangvani.cv, support: <a href="mailto:pradip2503@gmail.com">pradip2503@gmail.com</a>) under <strong>LGPL-3</strong> for Odoo 19.0. When reporting issues, share your Odoo version, module version (19.0.1.1.0), reproduction steps, and sanitized server logs without customer record data. Profiler tables and exports contain technical execution metadata and are intended for diagnostic and regression testing workflows only.
+  </div>
+
 </section>
